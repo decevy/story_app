@@ -47,8 +47,8 @@ Dependencies run in a local Kubernetes cluster (kind), deployed with the same He
 **Start**
 
 ```sh
-kind create cluster --config deploy/kind/cluster.yaml   # once; creates the cluster "storyapp"
-tilt up                                                 # deploys Postgres; press space for the Tilt UI
+kind create cluster --config deploy/kind/kind-config.yaml   # once; creates the cluster "storyapp"
+tilt up                                                      # deploys Postgres; press space for the Tilt UI
 ```
 
 Postgres is then on `localhost:5432`, database `storyapp`, user `storyapp`, password `local-dev-only`. This login only exists in the local cluster.

@@ -1,5 +1,5 @@
 # Local development: `tilt up` deploys the dependencies into the kind cluster
-# (deploy/kind/cluster.yaml); `tilt down` removes them again.
+# (deploy/kind/kind-config.yaml); `tilt down` removes them again.
 
 # Never deploy to anything but the local cluster.
 allow_k8s_contexts('kind-storyapp')
@@ -49,7 +49,7 @@ helm_resource(
 )
 
 # Green only once Postgres is reachable on localhost:5432 (NodePort, see
-# deploy/kind/cluster.yaml); the Service routing lags a few seconds behind "Ready".
+# deploy/kind/kind-config.yaml); the Service routing lags a few seconds behind "Ready".
 local_resource(
     'postgres-ready',
     cmd='for i in $(seq 1 150); do nc -z 127.0.0.1 5432 && exit 0; sleep 2; done; '

@@ -18,7 +18,7 @@ The Host needs PostgreSQL now, and later more dependencies. Production will be K
 
 ## Decision
 
-- The local cluster is kind, described in `deploy/kind/cluster.yaml` (cluster `storyapp`, context `kind-storyapp`, one node).
+- The local cluster is kind, described in `deploy/kind/kind-config.yaml` (cluster `storyapp`, context `kind-storyapp`, one node).
 - Dependencies are Helm charts under `deploy/`. `values.yaml` is shared by every environment; `values-local.yaml` holds the local overrides, and production gets its own values file.
 - The `Tiltfile` in the root deploys everything with `helm_resource` (a real Helm release, as in production) and refuses any context other than `kind-storyapp`. `tilt up` starts, `tilt down` removes.
 - The service being worked on runs outside the cluster, from the IDE (F5, breakpoints as usual), and reaches its dependencies on `localhost`.

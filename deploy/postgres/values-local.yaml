@@ -5,7 +5,7 @@ cluster:
     size: 1Gi
   enablePDB: false
   # Extra NodePort Service to the primary, so the database is reachable from the host:
-  # localhost:5432 -> node port 30432 (extraPortMappings in deploy/kind/cluster.yaml).
+  # localhost:5432 -> node port 30432 (extraPortMappings in deploy/kind/kind-config.yaml).
   # A port-forward drops on every closed SSL connection, so it is not used here.
   services:
     additional:
