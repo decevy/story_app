@@ -56,3 +56,25 @@ jobs:
       - run: dotnet restore StoryApp.slnx
       - run: dotnet build StoryApp.slnx --configuration Release --no-restore
       - run: dotnet test --solution StoryApp.slnx --configuration Release --no-build
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm test -- --watch=false
+      - run: npm run build
