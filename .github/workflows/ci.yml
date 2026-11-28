@@ -41,3 +41,18 @@ jobs:
             web:
               - 'web/**'
               - '.github/workflows/ci.yml'
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - run: dotnet restore StoryApp.slnx
+      - run: dotnet build StoryApp.slnx --configuration Release --no-restore
+      - run: dotnet test --solution StoryApp.slnx --configuration Release --no-build
