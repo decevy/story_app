@@ -61,3 +61,7 @@ dotnet_naming_rule.interfaces_prefix_i.severity = warning
 
 # Unused usings (reported in build via GenerateDocumentationFile)
 dotnet_diagnostic.IDE0005.severity = warning
+
+[tests/**.cs]
+# Test names use Method_Scenario_Expected
+dotnet_diagnostic.CA1707.severity = none
