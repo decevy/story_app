@@ -1,0 +1,6 @@
+# Local kind cluster: one small instance, no high availability.
+cluster:
+  instances: 1
+  storage:
+    size: 1Gi
+  enablePDB: false

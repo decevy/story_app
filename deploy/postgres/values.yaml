@@ -1,0 +1,14 @@
+# Values for the cnpg/cluster chart, shared by every environment.
+# Per-environment overrides go in values-<env>.yaml.
+type: postgresql
+mode: standalone
+version:
+  postgresql: "18"
+
+cluster:
+  initdb:
+    database: storyapp
+    owner: storyapp
+    # Secret (type basic-auth) with the owner's username and password.
+    secret:
+      name: postgres-app
