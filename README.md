@@ -62,6 +62,8 @@ psql "postgresql://storyapp:local-dev-only@localhost:5432/storyapp"
 - Host: start `src/StoryApp.Host` from the IDE (F5, profile `http`), or `dotnet run --project src/StoryApp.Host`. It listens on `http://localhost:5080`.
 - Frontend: `cd web && npm install && npm start`, then open `http://localhost:4200`. Calls to `/api` are proxied to the Host.
 
+**Look around:** the Tilt UI only shows what the `Tiltfile` deploys. For the whole cluster (all namespaces, pods, logs, events), [k9s](https://k9scli.io/topics/install/) is a handy optional extra; it uses the current kubectl context (`kind-storyapp`).
+
 **Stop**
 
 ```sh

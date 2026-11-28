@@ -27,6 +27,13 @@ helm_resource(
 
 k8s_yaml('deploy/postgres/secret-local.yaml')
 
+# Namespace and login Secret as one named resource, instead of Tilt's "uncategorized".
+k8s_resource(
+    new_name='storyapp-base',
+    objects=['storyapp:namespace', 'postgres-app:secret:storyapp'],
+    labels=['database'],
+)
+
 helm_resource(
     'postgres',
     'cnpg/cluster',
@@ -37,6 +44,16 @@ helm_resource(
         '--values=deploy/postgres/values-local.yaml',
     ],
     deps=['deploy/postgres/values.yaml', 'deploy/postgres/values-local.yaml'],
-    resource_deps=['cnpg-operator'],
+    resource_deps=['cnpg-operator', 'storyapp-base'],
+    labels=['database'],
+)
+
+# Green only once Postgres is reachable on localhost:5432 (NodePort, see
+# deploy/kind/cluster.yaml); the Service routing lags a few seconds behind "Ready".
+local_resource(
+    'postgres-ready',
+    cmd='for i in $(seq 1 150); do nc -z 127.0.0.1 5432 && exit 0; sleep 2; done; '
+        + 'echo "Postgres not reachable on localhost:5432 after 5 minutes"; exit 1',
+    resource_deps=['postgres'],
     labels=['database'],
 )
