@@ -118,3 +118,16 @@ Frontend paths are relative to `storyapp-ng/src/app/`.
 | Exception types and exception middleware | `StoryApp/StoryApp.Core/Exceptions/*`, `StoryApp.Api/Middleware/ExceptionHandlingMiddleware.cs` | Reassess | ASP.NET Core has `ProblemDetails` and `IExceptionHandler` built in, which may replace the custom middleware. |
 | `ErrorResponse` and `MessageResponse` | `StoryApp.Core/Dtos/Responses/*`, `models/api.ts` | Reassess | Their shape follows the error-handling decision above. |
 | `ObjectExtensions.Transform` (a hand-made pipe) | `StoryApp.Core/Extensions/ObjectExtensions.cs` | Reassess | A pipe can read well in chains; options are a C# 14 extension operator (`source \| func`), `?.ToDto()` extension methods, or projecting straight into DTOs on the read side. |
+
+## Styling
+
+Paths are relative to `storyapp-ng/src/`.
+
+| Part | Path | Decision | Explanation |
+|---|---|---|---|
+| Tailwind 4 with CSS-first config (`@import 'tailwindcss'`, no `tailwind.config.js`) | `styles.css` | Reassess | Tailwind stays, including the squircle utilities, but how it is set up gets a fresh look. |
+| Squircle utilities (`squircle-sm` to `squircle-full`) | `styles/squircle.css` | Reassess | Likely kept largely as is: rounded corners that become squircles where the browser supports `corner-shape`, with a radius two steps larger because a squircle looks smaller. |
+| Colours taken straight from Tailwind (`stone-*`, `white`), no theme tokens | components, `styles.css` | Reassess | Semantic tokens in `@theme` (surface, ink, accent) would allow a new look or a dark theme without touching every component. |
+| System font stack as UI font (`--font-sans`) | `styles.css` (`@theme`) | Reassess | The interface font follows from the new design. |
+| Self-hosted book fonts via `@fontsource` | `styles.css`, `package.json` | Keep | Serves the font picker without calling Google Fonts. |
+| Base layer (font smoothing, `sa-root` as block) | `styles.css` | Keep | Small global defaults every page needs. |
