@@ -49,3 +49,22 @@ Paths are relative to `legacy/`: `StoryApp/` is the .NET backend, `storyapp-ng/`
 | Current user (`GET /users/me`) | `Controllers/UsersController.cs`, `Dtos/Responses/CurrentUserResponse.cs`, `models/user.ts` (`UserProfile`) | Keep | The app needs to fetch the logged-in user after a reload. |
 | Profile editing (`PUT /users/me`) | `Controllers/UsersController.cs`, `Dtos/Requests/UpdateUserRequest.cs`, `models/user.ts` (`UpdateProfileRequest`) | Reassess | Changing username or email is not needed for the first milestone. |
 | Specs for auth service, interceptor, guard, token store, JWT and pages | `core/auth/*.spec.ts`, `features/auth/**/*.spec.ts` | Keep | They describe the expected behaviour and are a checklist for the rebuild, not code to copy. |
+
+## Stories and passages
+
+| Part | Path | Decision | Explanation |
+|---|---|---|---|
+| Create, list and get stories | `StoryApp.Api/Controllers/StoriesController.cs`, `StoryApp.Services/StoryService.cs`, `Dtos/Requests/CreateStoryRequest.cs` | Keep | Without creating and reading stories there is no app. |
+| Update and delete stories | `Controllers/StoriesController.cs`, `Dtos/Requests/UpdateStoryRequest.cs` | Reassess | Who may change or remove a shared story is not decided yet. |
+| Writer management (add and remove writers) | `Controllers/StoriesController.cs` (`/writers`), `Dtos/Requests/AddWriterRequest.cs` | Drop | Adding someone to a conversation is a chat-app pattern; how people join a story with a turn order is new design. |
+| User search and listing (`/users/search`, `GET /users`, `GET /users/{id}`) | `Controllers/UsersController.cs`, `Services/UserService.cs`, `models/user.ts` (`UserSearchResult`) | Drop | Only existed to find people to add as writers. |
+| Passages endpoint with pagination | `Controllers/StoriesController.cs` (`/passages`), `Dtos/Responses/PaginatedResponse.cs`, `models/api.ts` (`PaginatedResponse`) | Reassess | A story read as a book may load whole, or per chapter, rather than in pages of 50. |
+| Repositories and their interfaces | `StoryApp.Infrastructure/Repositories/*`, `StoryApp.Core/Interfaces/I*Repository.cs` | Drop | Replaced by a repository per aggregate and a query interface per screen ([ADR-0002](adr/0002-data-ownership.md)). |
+| Query builders and `QueryableExtensions` | `StoryApp.Core/QueryBuilders/*`, `Core/Extensions/QueryableExtensions.cs` | Drop | Same reason: include variants move to the read side of ADR-0002. |
+| Unused service interfaces and request (`IPassageService`, `IPresenceService`, `SendPassageRequest`) | `Core/Interfaces/`, `Dtos/Requests/SendPassageRequest.cs` | Drop | Nothing implements or uses them. |
+| `StoryDbContext` and the `InitialCreate` migration | `StoryApp.Infrastructure/Data/StoryDbContext.cs`, `Infrastructure/Migrations/*` | Drop | Each module gets its own DbContext, schema and migrations ([ADR-0002](adr/0002-data-ownership.md)). |
+| Database seeder | `Infrastructure/Data/StoryDbSeeder.cs` | Reassess | Seeding test and demo data comes back, but how (per module, at startup or as a tool) is its own decision. |
+| Stories API client and store | `storyapp-ng/src/app/features/story/data-access/*` | Keep | The frontend needs one client and one state holder for stories; rewritten against the new endpoints. |
+| Story list | `features/story/story-list/*` | Keep | Picking a story to read or continue is a core screen. |
+| Story page and empty state | `features/story/story-page/*`, `features/story/no-story-selected/*` | Keep | The page that hosts reader and composer, plus a sensible empty state. |
+| Story layout (sidebar with the list) | `features/story/story-layout/*` | Reassess | The sidebar-plus-conversation layout comes from the chat app. |
