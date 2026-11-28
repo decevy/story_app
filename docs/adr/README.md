@@ -8,6 +8,7 @@ Structural decisions are recorded here, one decision per file.
 | [0002](0002-data-ownership.md) | Data ownership per module | Accepted |
 | [0003](0003-module-communication.md) | Communication between modules | Accepted |
 | [0004](0004-test-strategy.md) | Test strategy | Accepted |
+| [0005](0005-toolchain-and-test-tooling.md) | Toolchain and test tooling | Proposed |
 
 ## Rules
 
