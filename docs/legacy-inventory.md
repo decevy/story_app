@@ -85,3 +85,18 @@ Paths are relative to `storyapp-ng/src/app/features/story/`.
 | Story toolbar (title, actions) | `reader/story-toolbar/*` | Keep | A reader needs a header with the story title and its few actions. |
 | Book font picker (four self-hosted fonts, choice kept in localStorage) | `reader/font-picker/*`, `reader/book-fonts.ts` | Keep | Choosing a reading font fits a book-like reader and costs little. |
 | Specs for composer, segment visuals and reader | `composer/**/*.spec.ts`, `reader/**/*.spec.ts` | Keep | They describe the expected behaviour and are a checklist for the rebuild, not code to copy. |
+
+## Realtime
+
+| Part | Path | Decision | Explanation |
+|---|---|---|---|
+| Sending a passage through the hub (`SendPassage` stores and broadcasts) | `StoryApp/StoryApp.Api/Hubs/StoryHub.cs` | Reassess | The Story API is the source of truth; storing could go through the API and broadcasting through the Realtime gateway. |
+| One SignalR group per story (`JoinStory`, `LeaveStory`) | `Hubs/StoryHub.cs` | Keep | Changes should only reach the readers of that story, whatever the realtime setup. |
+| Editing and deleting passages through the hub | `Hubs/StoryHub.cs` (`EditPassage`, `DeletePassage`) | Drop | A turn is final once written (see Domain). |
+| Typing events (`StartTyping`, `StopTyping`) | `Hubs/StoryHub.cs` | Reassess | Follows the typing indicator decision in Domain. |
+| Online status broadcast to every connected user | `Hubs/StoryHub.cs` (`UpdateUserStatus`) | Drop | Telling everyone when anyone comes online is chat-app behaviour; whether presence returns is reassessed in Domain. |
+| JWT passed as `access_token` query for SignalR | `StoryApp.Api/Program.cs` | Reassess | Depends on the auth choice; with cookies the query parameter is not needed. |
+| Hub client with automatic reconnect and connection state | `storyapp-ng/src/app/core/story-hub/story-hub-client.ts`, `provide-story-hub.ts` | Keep | The reader has to show a lost connection and recover from it on its own. |
+| Hub event names and payload types | `core/story-hub/hub-events.ts` | Keep | One typed list of events shared by client code; rewritten against the new events. |
+| Hub client spec | `core/story-hub/story-hub-client.spec.ts` | Keep | A checklist for the rebuild, not code to copy. |
+| System passages | — | Drop | Mentioned in earlier plans, but no longer present in `legacy/`. |
