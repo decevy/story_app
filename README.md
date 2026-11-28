@@ -38,9 +38,42 @@ Planning and tasks live in a private tracker. In broad strokes:
 6. **Lore**: a shared memory across stories
 7. **Later**: translation, crossovers, omens
 
+## Local development
+
+Dependencies run in a local Kubernetes cluster (kind), deployed with the same Helm charts as production and driven by Tilt. The service you work on runs on your machine, from the IDE. See [ADR-0008](docs/adr/0008-local-dev.md) and [ADR-0009](docs/adr/0009-postgres-on-kubernetes.md).
+
+**Prerequisites:** [Docker](https://docs.docker.com/get-started/get-docker/), [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation), [Helm](https://helm.sh/docs/intro/install/), [Tilt](https://docs.tilt.dev/install.html) and [kubectl](https://kubernetes.io/docs/tasks/tools/), plus the [.NET SDK](https://dotnet.microsoft.com/download) from `global.json` and Node.js from `web/.nvmrc`. Install them however you like.
+
+**Start**
+
+```sh
+kind create cluster --config deploy/kind/cluster.yaml   # once; creates the cluster "storyapp"
+tilt up                                                 # deploys Postgres; press space for the Tilt UI
+```
+
+Postgres is then on `localhost:5432`, database `storyapp`, user `storyapp`, password `local-dev-only`. This login only exists in the local cluster.
+
+```sh
+psql "postgresql://storyapp:local-dev-only@localhost:5432/storyapp"
+```
+
+**Run the app**
+
+- Host: start `src/StoryApp.Host` from the IDE (F5, profile `http`), or `dotnet run --project src/StoryApp.Host`. It listens on `http://localhost:5080`.
+- Frontend: `cd web && npm install && npm start`, then open `http://localhost:4200`. Calls to `/api` are proxied to the Host.
+
+**Stop**
+
+```sh
+tilt down                             # removes what Tilt deployed, including the database
+kind delete cluster --name storyapp   # removes the cluster itself
+```
+
 ## Repository layout
 
 ```
+deploy/      local cluster config and Helm values
+Tiltfile     local development: what `tilt up` deploys
 docs/adr/    architecture decision records
 legacy/      the previous version (read-only, reference)
 README.md    this file
