@@ -31,3 +31,21 @@ Paths are relative to `legacy/`: `StoryApp/` is the .NET backend, `storyapp-ng/`
 | Email in embedded user and writer DTOs | `Dtos/UserDto.cs`, `Dtos/WriterDto.cs`, `models/user.ts` | Drop | Other writers' email addresses don't belong in story payloads. |
 | Integer ids | all entities | Reassess | Fine in one database, but ids that cross module boundaries may be better as GUIDs; decided with the domain model. |
 | Model helpers (`sortedPassageSegments`, `passageText`, `lastPassageSeam`) and their spec | `models/story.ts`, `models/story.spec.ts` | Keep | Small, tested helpers the reader and composer need; rewritten next to the new models. |
+
+## Auth
+
+| Part | Path | Decision | Explanation |
+|---|---|---|---|
+| Self-built auth (JWT signing, BCrypt password hashing) | `StoryApp/StoryApp.Services/AuthService.cs`, `StoryApp.Core/Interfaces/IAuthService.cs`, `StoryApp.Api/Program.cs` (JWT bearer setup) | Reassess | Building it ourselves, ASP.NET Core Identity or an external provider is a structural choice for the Identity module and gets its own decision. |
+| Auth endpoints (register, login, refresh, logout) | `StoryApp.Api/Controllers/AuthController.cs` | Keep | These four flows come back in some form whatever the auth choice; their shape follows from it. |
+| Register and login requests, login response | `StoryApp.Core/Dtos/Requests/{Register,Login,RefreshToken}Request.cs`, `Dtos/Responses/LoginResponse.cs`, `storyapp-ng/src/app/core/auth/auth-dtos.ts` | Keep | The fields (username, email, password, tokens) are what any login needs; rewritten with the endpoints. |
+| One refresh token per user, stored on `User` | `Entities/User.cs`, `Services/AuthService.cs` | Reassess | Logging in on a second device logs out the first; a token per session would fix that. |
+| Refresh token rotation and hashed storage (SHA-256) | `Services/AuthService.cs` | Keep | Rotating on every refresh and never storing the raw token is sound practice for any token-based setup. |
+| Tokens in localStorage | `storyapp-ng/src/app/core/auth/token-store.ts` | Reassess | Readable by any script on the page (XSS); an httpOnly cookie for the refresh token is the alternative. |
+| Interceptor with one shared refresh on concurrent 401s | `core/auth/auth-interceptor.ts`, `core/auth/skip-auth-refresh.ts` | Reassess | Needed with bearer tokens, but whether and how depends on the auth choice above. |
+| Auth service and route guard | `core/auth/auth-service.ts`, `core/auth/auth-guard.ts` | Keep | The frontend needs one place that knows who is logged in and a guard for protected routes. |
+| JWT decoding in the browser | `core/auth/jwt.ts` | Keep | Reading expiry and user claims client-side avoids a round trip; rewritten with the auth service. |
+| Login and register pages, auth card | `storyapp-ng/src/app/features/auth/{login-page,register-page,auth-card}` | Keep | The screens themselves are needed; restyled in the new look. |
+| Current user (`GET /users/me`) | `Controllers/UsersController.cs`, `Dtos/Responses/CurrentUserResponse.cs`, `models/user.ts` (`UserProfile`) | Keep | The app needs to fetch the logged-in user after a reload. |
+| Profile editing (`PUT /users/me`) | `Controllers/UsersController.cs`, `Dtos/Requests/UpdateUserRequest.cs`, `models/user.ts` (`UpdateProfileRequest`) | Reassess | Changing username or email is not needed for the first milestone. |
+| Specs for auth service, interceptor, guard, token store, JWT and pages | `core/auth/*.spec.ts`, `features/auth/**/*.spec.ts` | Keep | They describe the expected behaviour and are a checklist for the rebuild, not code to copy. |
