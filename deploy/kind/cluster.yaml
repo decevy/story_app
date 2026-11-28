@@ -6,3 +6,9 @@ apiVersion: kind.x-k8s.io/v1alpha4
 name: storyapp
 nodes:
   - role: control-plane
+    # Postgres on localhost:5432 (NodePort Service in deploy/postgres/values-local.yaml).
+    # Only on 127.0.0.1, so it is not reachable from the network.
+    extraPortMappings:
+      - containerPort: 30432
+        hostPort: 5432
+        listenAddress: 127.0.0.1

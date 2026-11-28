@@ -4,3 +4,19 @@ cluster:
   storage:
     size: 1Gi
   enablePDB: false
+  # Extra NodePort Service to the primary, so the database is reachable from the host:
+  # localhost:5432 -> node port 30432 (extraPortMappings in deploy/kind/cluster.yaml).
+  # A port-forward drops on every closed SSL connection, so it is not used here.
+  services:
+    additional:
+      - selectorType: rw
+        serviceTemplate:
+          metadata:
+            name: postgres-nodeport
+          spec:
+            type: NodePort
+            ports:
+              - name: postgres
+                port: 5432
+                targetPort: 5432
+                nodePort: 30432
