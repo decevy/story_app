@@ -100,3 +100,21 @@ Paths are relative to `storyapp-ng/src/app/features/story/`.
 | Hub event names and payload types | `core/story-hub/hub-events.ts` | Keep | One typed list of events shared by client code; rewritten against the new events. |
 | Hub client spec | `core/story-hub/story-hub-client.spec.ts` | Keep | A checklist for the rebuild, not code to copy. |
 | System passages | — | Drop | Mentioned in earlier plans, but no longer present in `legacy/`. |
+
+## Plumbing
+
+Frontend paths are relative to `storyapp-ng/src/app/`.
+
+| Part | Path | Decision | Explanation |
+|---|---|---|---|
+| Runtime `config.json`, read before bootstrap | `core/config/*`, `storyapp-ng/public/config.json` | Keep | One build for every environment fits container deployment. |
+| Persisted signal and localStorage wrapper | `core/storage/*` | Keep | A small, tested way to remember choices such as the book font. |
+| `Clock` (time signal for relative times) | `core/time/clock.ts` | Keep | Keeps "5 minutes ago" up to date without a timer per component. |
+| Logger and global error handler | `core/logging/*` | Keep | One place that writes to the console, silent in production. |
+| Notifier and toast outlet | `core/notifications/notifier.ts`, `shared/ui/toast-outlet/*` | Reassess | Errors and confirmations need a place, but their form (toasts) follows from the new design. |
+| API error parsing | `core/http/api-errors.ts` | Keep | The frontend needs one way to turn an error response into a message; it follows the backend error format. |
+| Form controls (text input, submit button, field label, form error) | `shared/ui/*` | Keep | Shared building blocks for the few forms the app has; restyled in the new look. |
+| Format pipes (`time-ago`, `truncate`, `plural`) | `shared/format/*` | Keep | Small, tested helpers for lists and labels. |
+| Exception types and exception middleware | `StoryApp/StoryApp.Core/Exceptions/*`, `StoryApp.Api/Middleware/ExceptionHandlingMiddleware.cs` | Reassess | ASP.NET Core has `ProblemDetails` and `IExceptionHandler` built in, which may replace the custom middleware. |
+| `ErrorResponse` and `MessageResponse` | `StoryApp.Core/Dtos/Responses/*`, `models/api.ts` | Reassess | Their shape follows the error-handling decision above. |
+| `ObjectExtensions.Transform` (a hand-made pipe) | `StoryApp.Core/Extensions/ObjectExtensions.cs` | Reassess | A pipe can read well in chains; options are a C# 14 extension operator (`source \| func`), `?.ToDto()` extension methods, or projecting straight into DTOs on the read side. |
