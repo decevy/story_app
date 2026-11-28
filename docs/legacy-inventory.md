@@ -145,3 +145,19 @@ Frontend paths are relative to `storyapp-ng/`.
 | Shared test fakes, fixtures and helpers | `src/testing/*` | Keep | They keep specs short; rewritten against the new models. |
 | Playwright for end-to-end tests | `playwright.config.ts`, `e2e/` | Keep | Kept as the tool; which flows it covers follows from the new app. |
 | Backend project settings (`net9.0`, `Nullable` and `ImplicitUsings` per `.csproj`, no shared props, no analyzers, no tests) | `StoryApp/*/*.csproj` | Reassess | The new solution follows ADR-0001; shared `Directory.Build.props`, analyzers and moving to `net10.0` (the current LTS) are their own decision. |
+
+## Packages
+
+Only packages not already covered by a section above.
+
+| Part | Path | Decision | Explanation |
+|---|---|---|---|
+| Swashbuckle (Swagger UI) next to an unused `Microsoft.AspNetCore.OpenApi` | `StoryApp/StoryApp.Api/StoryApp.Api.csproj`, `Program.cs` | Drop | .NET has OpenAPI built in (`MapOpenApi`); a UI such as Scalar can sit on top, and Swashbuckle is no longer the template default. |
+| StackExchange.Redis and Azure.Storage.Blobs | `StoryApp.Infrastructure/StoryApp.Infrastructure.csproj`, `appsettings*.json` | Drop | Referenced but never used; added again when a feature needs them, such as the broker or images. |
+| `Microsoft.AspNetCore.SignalR` 1.2.0 and `Microsoft.Extensions.Configuration` | `StoryApp.Api.csproj`, `StoryApp.Services.csproj` | Drop | Both are part of the ASP.NET Core shared framework. |
+| EF Core with Npgsql | `StoryApp.Infrastructure.csproj` | Keep | PostgreSQL through EF Core, per [ADR-0002](adr/0002-data-ownership.md) and [ADR-0004](adr/0004-test-strategy.md). |
+| BCrypt and the JWT packages | `StoryApp.Services.csproj`, `StoryApp.Api.csproj`, `StoryApp.Infrastructure.csproj` | Reassess | They follow the auth decision (see Auth). |
+| `@angular/cdk` | `storyapp-ng/package.json` | Drop | Installed but never imported. |
+| `@angular/aria` | `storyapp-ng/package.json` | Keep | Accessible, unstyled primitives fit a custom Tailwind look. |
+| `date-fns` (only used by the time-ago pipe) | `storyapp-ng/package.json`, `src/app/shared/format/time-ago-pipe.ts` | Reassess | `Intl.RelativeTimeFormat` in the browser may do the job without a package. |
+| `@microsoft/signalr` | `storyapp-ng/package.json` | Keep | The client for the hub (see Realtime). |
