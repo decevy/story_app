@@ -58,3 +58,6 @@ dotnet_naming_rule.interfaces_prefix_i.symbols = interfaces
 dotnet_naming_rule.interfaces_prefix_i.style = prefix_i
 dotnet_naming_rule.interfaces_prefix_i.severity = warning
 
+
+# Unused usings (reported in build via GenerateDocumentationFile)
+dotnet_diagnostic.IDE0005.severity = warning
