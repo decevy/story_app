@@ -1,0 +1,8 @@
+# Local Kubernetes cluster for development, read by kind (not by kubectl).
+# Create: kind create cluster --config deploy/kind/cluster.yaml
+# Delete: kind delete cluster --name storyapp
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: storyapp
+nodes:
+  - role: control-plane
