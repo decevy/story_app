@@ -131,3 +131,17 @@ Paths are relative to `storyapp-ng/src/`.
 | System font stack as UI font (`--font-sans`) | `styles.css` (`@theme`) | Reassess | The interface font follows from the new design. |
 | Self-hosted book fonts via `@fontsource` | `styles.css`, `package.json` | Keep | Serves the font picker without calling Google Fonts. |
 | Base layer (font smoothing, `sa-root` as block) | `styles.css` | Keep | Small global defaults every page needs. |
+
+## Code quality and testing
+
+Frontend paths are relative to `storyapp-ng/`.
+
+| Part | Path | Decision | Explanation |
+|---|---|---|---|
+| ESLint boundaries (`app → features → shared → core`, features never import each other, `src/testing` only from specs) | `eslint.config.js` | Keep | The frontend counterpart of the architecture tests in [ADR-0004](adr/0004-test-strategy.md): the linter guards the boundaries. |
+| ESLint base config and `simple-import-sort` | `eslint.config.js` | Keep | One import order and the Angular lint rules, so reviews are about content. |
+| Prettier (width 100, single quotes, Tailwind class sorting, Angular HTML parser) and `.editorconfig` | `.prettierrc`, `.editorconfig` | Keep | No more discussion about formatting. |
+| Vitest with Testing Library and jsdom (`ng test`, coverage in CI) | `package.json`, `tsconfig.spec.json` | Keep | Angular's default runner; Testing Library keeps specs about what the user sees. |
+| Shared test fakes, fixtures and helpers | `src/testing/*` | Keep | They keep specs short; rewritten against the new models. |
+| Playwright for end-to-end tests | `playwright.config.ts`, `e2e/` | Keep | Kept as the tool; which flows it covers follows from the new app. |
+| Backend project settings (`net9.0`, `Nullable` and `ImplicitUsings` per `.csproj`, no shared props, no analyzers, no tests) | `StoryApp/*/*.csproj` | Reassess | The new solution follows ADR-0001; shared `Directory.Build.props`, analyzers and moving to `net10.0` (the current LTS) are their own decision. |
