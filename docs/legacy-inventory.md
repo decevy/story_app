@@ -68,3 +68,20 @@ Paths are relative to `legacy/`: `StoryApp/` is the .NET backend, `storyapp-ng/`
 | Story list | `features/story/story-list/*` | Keep | Picking a story to read or continue is a core screen. |
 | Story page and empty state | `features/story/story-page/*`, `features/story/no-story-selected/*` | Keep | The page that hosts reader and composer, plus a sensible empty state. |
 | Story layout (sidebar with the list) | `features/story/story-layout/*` | Reassess | The sidebar-plus-conversation layout comes from the chat app. |
+
+## Writing and reading
+
+Paths are relative to `storyapp-ng/src/app/features/story/`.
+
+| Part | Path | Decision | Explanation |
+|---|---|---|---|
+| Composer keyboard model (Enter adds structure, hold Enter to send, Backspace undoes structure, hold Backspace to clear) | `composer/passage-composer.ts`, `composer/hold-timer.ts`, `composer/composer-field/*` | Reassess | It gives the app its own feel, but whether holding keys is the right way to send and clear is worth a fresh look. |
+| Hold feedback: draft colour that shifts while a key is held | `composer/draft-store.ts` | Keep | Without visible progress a hold feels like a bug; applies for as long as the composer uses holds. |
+| Draft state | `composer/draft-store.ts` | Keep | The composer needs one place for the unsent passage and its segments; rewritten with the new composer. |
+| Composer DOM helpers | `composer/composer-dom.ts` | Keep | Caret and focus handling are needed in any contenteditable composer, though the helpers follow the composer's final shape. |
+| Segment layout by seam (inline, indented or plain paragraph, after a section) | `composer/segment-visuals.ts` | Keep | This is what turns seams into a book-like page, in both composer and reader. |
+| Story view and passage span | `reader/story-view/*`, `reader/passage-span/*` | Keep | Rendering all passages as one continuous text, so you can't tell who wrote what, is the product. |
+| "End passage" button in the toolbar | `reader/story-toolbar/*` | Reassess | With a turn order, ending a passage also means handing over the turn, which is new design. |
+| Story toolbar (title, actions) | `reader/story-toolbar/*` | Keep | A reader needs a header with the story title and its few actions. |
+| Book font picker (four self-hosted fonts, choice kept in localStorage) | `reader/font-picker/*`, `reader/book-fonts.ts` | Keep | Choosing a reading font fits a book-like reader and costs little. |
+| Specs for composer, segment visuals and reader | `composer/**/*.spec.ts`, `reader/**/*.spec.ts` | Keep | They describe the expected behaviour and are a checklist for the rebuild, not code to copy. |
