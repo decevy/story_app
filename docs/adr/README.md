@@ -13,6 +13,7 @@ Structural decisions are recorded here, one decision per file.
 | [0007](0007-frontend-runtime-configuration.md) | Runtime configuration for the frontend | Accepted |
 | [0008](0008-local-dev.md) | Local development environment | Proposed |
 | [0009](0009-postgres-on-kubernetes.md) | PostgreSQL on Kubernetes with CloudNativePG | Proposed |
+| [0010](0010-identifiers.md) | Identifiers | Accepted |
 
 ## Rules
 
