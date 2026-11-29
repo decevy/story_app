@@ -74,12 +74,17 @@ kind delete cluster --name storyapp   # removes the cluster itself
 ## Repository layout
 
 ```
-deploy/      local cluster config and Helm values
-Tiltfile     local development: what `tilt up` deploys
-docs/adr/    architecture decision records
-legacy/      the previous version (read-only, reference)
-README.md    this file
-AGENTS.md    instructions for coding agents
+src/              .NET host and modules
+tests/            .NET test projects
+web/              the Angular frontend
+deploy/           local cluster config and Helm values
+docs/adr/         architecture decision records
+.github/          CI workflows
+legacy/           the previous version (read-only, reference)
+StoryApp.slnx     the .NET solution
+Tiltfile          local development: what `tilt up` deploys
+README.md         this file
+AGENTS.md         instructions for coding agents
 ```
 
 New folders are added as soon as real code needs them.
