@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Vogen" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Passages are created only by Story (internal); the unit tests may create them directly. -->
+    <InternalsVisibleTo Include="StoryApp.Modules.Stories.UnitTests" />
+  </ItemGroup>
+
+</Project>

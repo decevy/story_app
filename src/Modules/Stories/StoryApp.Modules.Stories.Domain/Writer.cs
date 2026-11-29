@@ -1,0 +1,28 @@
+using StoryApp.Modules.Stories.Domain.Ids;
+
+namespace StoryApp.Modules.Stories.Domain;
+
+/// <summary>
+/// A member of one story, human or AI, who takes turns writing it.
+/// A person who writes in three stories has three writers, all with the same <see cref="UserId"/>.
+/// </summary>
+public sealed class Writer
+{
+    private Writer(WriterId id, WriterKind kind, UserId? userId)
+    {
+        Id = id;
+        Kind = kind;
+        UserId = userId;
+    }
+
+    public WriterId Id { get; }
+
+    public WriterKind Kind { get; }
+
+    /// <summary>The Identity user behind a human writer; <c>null</c> for the AI.</summary>
+    public UserId? UserId { get; }
+
+    public static Writer ForUser(UserId userId) => new(WriterId.New(), WriterKind.Human, userId);
+
+    public static Writer ForAi() => new(WriterId.New(), WriterKind.Ai, null);
+}
