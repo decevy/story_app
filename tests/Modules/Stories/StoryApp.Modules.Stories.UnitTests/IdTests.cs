@@ -35,5 +35,6 @@ public class IdTests
         FluentActions.Invoking(() => StoryId.From(Guid.Empty)).Should().Throw<ValueObjectValidationException>();
         FluentActions.Invoking(() => WriterId.From(Guid.Empty)).Should().Throw<ValueObjectValidationException>();
         FluentActions.Invoking(() => PassageId.From(Guid.Empty)).Should().Throw<ValueObjectValidationException>();
+        FluentActions.Invoking(() => UserId.From(Guid.Empty)).Should().Throw<ValueObjectValidationException>();
     }
 }
