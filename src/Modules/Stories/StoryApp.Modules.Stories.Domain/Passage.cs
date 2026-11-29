@@ -4,7 +4,7 @@ namespace StoryApp.Modules.Stories.Domain;
 
 /// <summary>
 /// One writer's turn in a story: its segments in order, and the seam that joins it to the passage before.
-/// Only <c>Story</c> creates passages, so a passage cannot exist outside the turn order.
+/// Only <see cref="Story"/> creates passages, so a passage cannot exist outside the turn order.
 /// </summary>
 public sealed class Passage
 {

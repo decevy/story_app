@@ -24,6 +24,12 @@ public class SegmentTests
     }
 
     [Fact]
+    public void Constructor_NullText_Throws()
+    {
+        FluentActions.Invoking(() => new Segment(null!, Seam.Inline)).Should().ThrowExactly<ArgumentNullException>();
+    }
+
+    [Fact]
     public void Constructor_UnknownSeam_Throws()
     {
         FluentActions.Invoking(() => new Segment("Text", (Seam)99)).Should().ThrowExactly<ArgumentOutOfRangeException>();
