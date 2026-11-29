@@ -30,33 +30,34 @@ public sealed class Story
     public Writer CurrentWriter => Writers[_passages.Count % Writers.Count];
 
     /// <summary>Starts a story. The order of <paramref name="writers"/> is the turn order.</summary>
+    /// <exception cref="DomainException">No human writer, more than one AI writer, or a user twice.</exception>
     public static Story Create(string title, IEnumerable<Writer> writers)
     {
-        // All of this is visible in the request, so the API checks it first and failing here is a bug.
+        // The API checks the shape of the input, so an empty title here is a bug.
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
 
         Writer[] writersCopy = [.. writers];
-        if (writersCopy.Length == 0)
-        {
-            throw new ArgumentException("A story needs at least one writer.", nameof(writers));
-        }
-
-        if (writersCopy.Count(w => w.Kind == WriterKind.Ai) > 1)
-        {
-            throw new ArgumentException("A story can have at most one AI writer.", nameof(writers));
-        }
+        DomainException.ThrowIf(writersCopy.Count(w => w.Kind == WriterKind.Ai) > 1, "A story can have at most one AI writer.");
 
         var userIds = writersCopy.Where(w => w.UserId is not null).Select(w => w.UserId).ToList();
-        if (userIds.Count == 0)
-        {
-            throw new ArgumentException("A story needs at least one human writer.", nameof(writers));
-        }
-
-        if (userIds.Count != userIds.Distinct().Count())
-        {
-            throw new ArgumentException("A user can be a writer in a story only once.", nameof(writers));
-        }
+        DomainException.ThrowIf(userIds.Count == 0, "A story needs at least one human writer.");
+        DomainException.ThrowIf(userIds.Count != userIds.Distinct().Count(), "A user can be a writer in a story only once.");
 
         return new Story(StoryId.New(), title, writersCopy);
+    }
+
+    /// <summary>
+    /// Adds the next passage, written by <paramref name="writerId"/>. The turn then moves to the next writer.
+    /// </summary>
+    /// <exception cref="DomainException">The writer is not a member, it is not their turn, or the first seam is not inline.</exception>
+    public Passage AddPassage(WriterId writerId, Seam seamBefore, IEnumerable<Segment> segments)
+    {
+        DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), "This writer is not a member of the story.");
+        DomainException.ThrowIf(_passages.Count == 0 && seamBefore != Seam.Inline, "The first passage has nothing before it, so its seam must be inline.");
+        DomainException.ThrowIf(CurrentWriter.Id != writerId, "It is not this writer's turn.");
+
+        var passage = Passage.Create(_passages.Count + 1, writerId, seamBefore, segments);
+        _passages.Add(passage);
+        return passage;
     }
 }

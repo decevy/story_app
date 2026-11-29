@@ -56,13 +56,13 @@ public class StoryTests
     [Fact]
     public void Create_NoWriters_Throws()
     {
-        FluentActions.Invoking(() => Story.Create("The Lighthouse", [])).Should().ThrowExactly<ArgumentException>();
+        FluentActions.Invoking(() => Story.Create("The Lighthouse", [])).Should().ThrowExactly<DomainException>();
     }
 
     [Fact]
     public void Create_OnlyAiWriter_Throws()
     {
-        FluentActions.Invoking(() => Story.Create("The Lighthouse", [Writer.ForAi()])).Should().ThrowExactly<ArgumentException>();
+        FluentActions.Invoking(() => Story.Create("The Lighthouse", [Writer.ForAi()])).Should().ThrowExactly<DomainException>();
     }
 
     [Fact]
@@ -71,14 +71,14 @@ public class StoryTests
         var userId = UserId.From(Guid.CreateVersion7());
 
         FluentActions.Invoking(() => Story.Create("The Lighthouse", [Writer.ForUser(userId), Writer.ForUser(userId)]))
-            .Should().ThrowExactly<ArgumentException>();
+            .Should().ThrowExactly<DomainException>();
     }
 
     [Fact]
     public void Create_TwoAiWriters_Throws()
     {
         FluentActions.Invoking(() => Story.Create("The Lighthouse", [Writer.ForAi(), Writer.ForAi()]))
-            .Should().ThrowExactly<ArgumentException>();
+            .Should().ThrowExactly<DomainException>();
     }
 
     [Fact]
