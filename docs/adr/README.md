@@ -16,6 +16,7 @@ Structural decisions are recorded here, one decision per file.
 | [0010](0010-identifiers.md) | Identifiers | Accepted |
 | [0011](0011-error-handling.md) | Error handling | Accepted |
 | [0012](0012-authentication.md) | Authentication | Proposed |
+| [0013](0013-module-registration.md) | Module registration | Proposed |
 
 ## Rules
 
