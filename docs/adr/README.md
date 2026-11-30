@@ -17,6 +17,7 @@ Structural decisions are recorded here, one decision per file.
 | [0011](0011-error-handling.md) | Error handling | Accepted |
 | [0012](0012-authentication.md) | Authentication | Proposed |
 | [0013](0013-module-registration.md) | Module registration | Proposed |
+| [0014](0014-ef-core-conventions.md) | EF Core conventions | Accepted |
 
 ## Rules
 
