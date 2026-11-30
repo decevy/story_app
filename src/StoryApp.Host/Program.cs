@@ -1,11 +1,11 @@
+using StoryApp.Modules.Identity.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHealthChecks();
 
-// TODO: register each module's services here, one call per module.
-// Hint: an extension per module in its Api project, e.g.
-//   builder.Services.AddStoriesModule(builder.Configuration);
-// (signature: IServiceCollection AddXModule(this IServiceCollection, IConfiguration)).
+// Each module layer registers its own services; the host composes them (ADR-0013).
+builder.Services.AddIdentityInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 

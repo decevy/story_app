@@ -57,6 +57,17 @@ Postgres is then on `localhost:5432`, database `storyapp`, user `storyapp`, pass
 psql "postgresql://storyapp:local-dev-only@localhost:5432/storyapp"
 ```
 
+**Database schema**
+
+Each module has its own migrations. Install the `dotnet ef` tool once, then bring the database up to date after pulling new migrations:
+
+```sh
+dotnet tool restore   # once; installs dotnet-ef from dotnet-tools.json
+dotnet ef database update --project src/Modules/Identity/StoryApp.Modules.Identity.Infrastructure --startup-project src/StoryApp.Host
+```
+
+To add a migration, use `dotnet ef migrations add <Name>` with the same `--project` and `--startup-project`.
+
 **Run the app**
 
 - Host: start `src/StoryApp.Host` from the IDE (F5, profile `http`), or `dotnet run --project src/StoryApp.Host`. It listens on `http://localhost:5080`.
@@ -82,6 +93,7 @@ docs/adr/         architecture decision records
 .github/          CI workflows
 legacy/           the previous version (read-only, reference)
 StoryApp.slnx     the .NET solution
+dotnet-tools.json .NET tools for this repo (dotnet ef)
 Tiltfile          local development: what `tilt up` deploys
 README.md         this file
 AGENTS.md         instructions for coding agents

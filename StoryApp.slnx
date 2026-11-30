@@ -3,6 +3,9 @@
     <Project Path="src/StoryApp.Host/StoryApp.Host.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/StoryApp.Modules.Identity.Infrastructure/StoryApp.Modules.Identity.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Stories/">
     <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Domain/StoryApp.Modules.Stories.Domain.csproj" />
   </Folder>

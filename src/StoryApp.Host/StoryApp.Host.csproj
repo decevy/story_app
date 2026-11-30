@@ -1,2 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <!-- Only for the dotnet ef tool (migrations); not part of the application. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\Identity\StoryApp.Modules.Identity.Infrastructure\StoryApp.Modules.Identity.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
