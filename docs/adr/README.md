@@ -15,6 +15,7 @@ Structural decisions are recorded here, one decision per file.
 | [0009](0009-postgres-on-kubernetes.md) | PostgreSQL on Kubernetes with CloudNativePG | Proposed |
 | [0010](0010-identifiers.md) | Identifiers | Accepted |
 | [0011](0011-error-handling.md) | Error handling | Accepted |
+| [0012](0012-authentication.md) | Authentication | Proposed |
 
 ## Rules
 
