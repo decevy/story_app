@@ -13,6 +13,9 @@
     <Project Path="tests/StoryApp.Host.Tests/StoryApp.Host.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Modules/" />
+  <Folder Name="/tests/Modules/Identity/">
+    <Project Path="tests/Modules/Identity/StoryApp.Modules.Identity.IntegrationTests/StoryApp.Modules.Identity.IntegrationTests.csproj" />
+  </Folder>
   <Folder Name="/tests/Modules/Stories/">
     <Project Path="tests/Modules/Stories/StoryApp.Modules.Stories.UnitTests/StoryApp.Modules.Stories.UnitTests.csproj" />
   </Folder>

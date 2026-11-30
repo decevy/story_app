@@ -6,4 +6,9 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The integration tests use the DbContext and User directly. -->
+    <InternalsVisibleTo Include="StoryApp.Modules.Identity.IntegrationTests" />
+  </ItemGroup>
+
 </Project>
