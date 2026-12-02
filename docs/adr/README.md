@@ -18,6 +18,7 @@ Structural decisions are recorded here, one decision per file.
 | [0012](0012-authentication.md) | Authentication | Proposed |
 | [0013](0013-module-registration.md) | Module registration | Proposed |
 | [0014](0014-ef-core-conventions.md) | EF Core conventions | Accepted |
+| [0015](0015-application-services.md) | Application services | Accepted |
 
 ## Rules
 
