@@ -7,15 +7,24 @@ using Xunit;
 
 namespace StoryApp.Modules.Identity.IntegrationTests;
 
-public sealed class IdentityDatabaseTests(TestAppFactory factory)
+public sealed class IdentityDatabaseTests : IAsyncDisposable
 {
+    private readonly AsyncServiceScope _scope;
+
+    public IdentityDatabaseTests(TestAppFactory factory)
+    {
+        _scope = factory.Services.CreateAsyncScope();
+
+        Db = _scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
+    }
+
+    /// <summary>The code under test here: the module's DbContext and the database behind it.</summary>
+    private IdentityModuleDbContext Db { get; }
+
     [Fact]
     public async Task Migrations_OnEmptyDatabase_AreAllApplied()
     {
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
-
-        var pending = await db.Database.GetPendingMigrationsAsync(TestContext.Current.CancellationToken);
+        var pending = await Db.Database.GetPendingMigrationsAsync(TestContext.Current.CancellationToken);
 
         pending.Should().BeEmpty();
     }
@@ -24,28 +33,31 @@ public sealed class IdentityDatabaseTests(TestAppFactory factory)
     public async Task SaveUser_WithEmailAlreadyInUse_IsRejectedByTheDatabase()
     {
         var email = Unique.Email();
-        await AddUserDirectlyAsync(Unique.UserName(), email);
+        await AddUserDirectlyAsync(email);
 
         // Bypasses Identity's own check, as two registrations at the same moment would.
-        var secondUser = () => AddUserDirectlyAsync(Unique.UserName(), email);
+        var secondUser = () => AddUserDirectlyAsync(email);
 
         var exception = await secondUser.Should().ThrowAsync<DbUpdateException>();
         exception.WithInnerException<PostgresException>()
             .Which.SqlState.Should().Be(PostgresErrorCodes.UniqueViolation);
     }
 
-    private async Task AddUserDirectlyAsync(string userName, string email)
+    private async Task AddUserDirectlyAsync(string email)
     {
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
-
-        db.Users.Add(new User
+        Db.Users.Add(new User
         {
-            UserName = userName,
-            NormalizedUserName = userName.ToUpperInvariant(),
+            UserName = email,
+            NormalizedUserName = email.ToUpperInvariant(),
             Email = email,
             NormalizedEmail = email.ToUpperInvariant(),
+            PenName = "Henrik Solberg",
         });
-        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        await Db.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _scope.DisposeAsync();
     }
 }

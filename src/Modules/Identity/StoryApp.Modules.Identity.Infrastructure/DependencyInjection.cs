@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using StoryApp.Modules.Identity.Application;
 
 namespace StoryApp.Modules.Identity.Infrastructure;
 
@@ -16,8 +17,21 @@ public static class DependencyInjection
                 .MigrationsHistoryTable("__ef_migrations_history", IdentityModuleDbContext.Schema))
             .UseSnakeCaseNamingConvention());
 
-        services.AddIdentityCore<User>(options => options.User.RequireUniqueEmail = true)
+        services.AddIdentityCore<User>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                // The user name is the email address, whose shape the API checks; empty turns Identity's character check off.
+                options.User.AllowedUserNameCharacters = "";
+                // Length only, no required kinds of characters (the API checks the same rule, plus a maximum).
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+            })
             .AddEntityFrameworkStores<IdentityModuleDbContext>();
+
+        services.AddScoped<IUserAccounts, UserAccounts>();
 
         return services;
     }

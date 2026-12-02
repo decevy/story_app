@@ -21,6 +21,7 @@ internal sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbC
         builder.Entity<User>(user =>
         {
             user.ToTable("users");
+            user.Property(u => u.PenName).HasMaxLength(40);
             // Identity names these two indexes itself; renamed to match the snake_case convention.
             user.HasIndex(u => u.NormalizedUserName).HasDatabaseName("ix_users_normalized_user_name");
             // Identity checks this too, but only the database can stop two registrations at the same moment.

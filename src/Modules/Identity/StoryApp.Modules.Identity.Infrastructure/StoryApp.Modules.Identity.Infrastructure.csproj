@@ -7,6 +7,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\StoryApp.Modules.Identity.Application\StoryApp.Modules.Identity.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The integration tests use the DbContext and User directly. -->
     <InternalsVisibleTo Include="StoryApp.Modules.Identity.IntegrationTests" />
   </ItemGroup>

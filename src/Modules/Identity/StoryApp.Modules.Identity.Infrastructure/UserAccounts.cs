@@ -1,0 +1,47 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using StoryApp.Common;
+using StoryApp.Modules.Identity.Application;
+using StoryApp.Modules.Identity.Application.Ids;
+
+namespace StoryApp.Modules.Identity.Infrastructure;
+
+internal sealed class UserAccounts(UserManager<User> userManager) : IUserAccounts
+{
+    // The user name is the email address, so a taken address is reported under both codes.
+    private static readonly string[] _emailInUseCodes =
+        [nameof(IdentityErrorDescriber.DuplicateEmail), nameof(IdentityErrorDescriber.DuplicateUserName)];
+
+    public async Task<UserId> CreateAsync(string email, string penName, string password, CancellationToken cancellationToken)
+    {
+        var user = new User { UserName = email, Email = email, PenName = penName };
+
+        IdentityResult result;
+        try
+        {
+            result = await userManager.CreateAsync(user, password);
+        }
+        catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Two registrations at the same moment: both passed Identity's check, the database stopped the second.
+            throw EmailInUse();
+        }
+
+        if (result.Errors.Any(error => _emailInUseCodes.Contains(error.Code)))
+        {
+            throw EmailInUse();
+        }
+
+        // Anything else Identity rejects, the API should have caught first: a bug, so a 500.
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"Identity rejected a new user: {string.Join(", ", result.Errors.Select(error => error.Code))}.");
+        }
+
+        return UserId.From(user.Id);
+    }
+
+    private static ConflictException EmailInUse() => new("The email address is already in use.");
+}

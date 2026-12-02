@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\src\StoryApp.Host\StoryApp.Host.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Modules\Identity\StoryApp.Modules.Identity.Application\StoryApp.Modules.Identity.Application.csproj" />
     <ProjectReference Include="..\..\..\..\src\Modules\Identity\StoryApp.Modules.Identity.Infrastructure\StoryApp.Modules.Identity.Infrastructure.csproj" />
   </ItemGroup>
 
