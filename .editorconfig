@@ -22,8 +22,8 @@ csharp_using_directive_placement = outside_namespace:warning
 
 # var
 csharp_style_var_when_type_is_apparent = true:suggestion
-csharp_style_var_for_built_in_types = false:suggestion
-csharp_style_var_elsewhere = false:suggestion
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
 
 # Braces and new lines (Allman)
 csharp_new_line_before_open_brace = all

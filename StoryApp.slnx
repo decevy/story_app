@@ -5,6 +5,7 @@
   </Folder>
   <Folder Name="/src/Modules/" />
   <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/StoryApp.Modules.Identity.Api/StoryApp.Modules.Identity.Api.csproj" />
     <Project Path="src/Modules/Identity/StoryApp.Modules.Identity.Application/StoryApp.Modules.Identity.Application.csproj" />
     <Project Path="src/Modules/Identity/StoryApp.Modules.Identity.Infrastructure/StoryApp.Modules.Identity.Infrastructure.csproj" />
   </Folder>

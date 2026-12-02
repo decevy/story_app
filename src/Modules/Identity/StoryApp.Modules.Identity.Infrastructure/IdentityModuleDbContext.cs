@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using StoryApp.Modules.Identity.Application;
 
 namespace StoryApp.Modules.Identity.Infrastructure;
 
@@ -21,7 +22,7 @@ internal sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbC
         builder.Entity<User>(user =>
         {
             user.ToTable("users");
-            user.Property(u => u.PenName).HasMaxLength(40);
+            user.Property(u => u.PenName).HasMaxLength(PenNameRules.MaxLength);
             // Identity names these two indexes itself; renamed to match the snake_case convention.
             user.HasIndex(u => u.NormalizedUserName).HasDatabaseName("ix_users_normalized_user_name");
             // Identity checks this too, but only the database can stop two registrations at the same moment.

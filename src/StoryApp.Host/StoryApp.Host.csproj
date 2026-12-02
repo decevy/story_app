@@ -6,6 +6,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Modules\Identity\StoryApp.Modules.Identity.Api\StoryApp.Modules.Identity.Api.csproj" />
     <ProjectReference Include="..\Modules\Identity\StoryApp.Modules.Identity.Application\StoryApp.Modules.Identity.Application.csproj" />
     <ProjectReference Include="..\Modules\Identity\StoryApp.Modules.Identity.Infrastructure\StoryApp.Modules.Identity.Infrastructure.csproj" />
   </ItemGroup>
