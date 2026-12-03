@@ -19,6 +19,7 @@ Structural decisions are recorded here, one decision per file.
 | [0013](0013-module-registration.md) | Module registration | Proposed |
 | [0014](0014-ef-core-conventions.md) | EF Core conventions | Accepted |
 | [0015](0015-application-services.md) | Application services | Accepted |
+| [0016](0016-minimal-apis.md) | Minimal APIs | Proposed |
 
 ## Rules
 
