@@ -49,14 +49,22 @@ public sealed class Story
     /// <summary>
     /// Adds the next passage, written by <paramref name="writerId"/>. The turn then moves to the next writer.
     /// </summary>
-    /// <exception cref="DomainException">The writer is not a member, it is not their turn, or the first seam is not inline.</exception>
-    public Passage AddPassage(WriterId writerId, Seam seamBefore, IEnumerable<Segment> segments)
+    /// <remarks>
+    /// <paramref name="seamBefore"/> is how this passage joins the one before. <see langword="null"/> takes over the seam
+    /// after the last segment of the previous passage; a value overrides it. The first passage always starts with
+    /// <see cref="Seam.Chapter"/>, whatever is passed.
+    /// </remarks>
+    /// <exception cref="DomainException">The writer is not a member, or it is not their turn.</exception>
+    public Passage AddPassage(WriterId writerId, Seam? seamBefore, IEnumerable<Segment> segments)
     {
         DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), "This writer is not a member of the story.");
-        DomainException.ThrowIf(_passages.Count == 0 && seamBefore != Seam.Inline, "The first passage has nothing before it, so its seam must be inline.");
         DomainException.ThrowIf(CurrentWriter.Id != writerId, "It is not this writer's turn.");
 
-        var passage = Passage.Create(_passages.Count + 1, writerId, seamBefore, segments);
+        var seam = _passages.Count == 0
+            ? Seam.Chapter
+            : seamBefore ?? _passages[^1].SeamAfter;
+
+        var passage = Passage.Create(_passages.Count + 1, writerId, seam, segments);
         _passages.Add(passage);
         return passage;
     }

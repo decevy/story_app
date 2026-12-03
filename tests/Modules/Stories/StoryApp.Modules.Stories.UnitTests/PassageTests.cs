@@ -22,6 +22,7 @@ public class PassageTests
         passage.SeamBefore.Should().Be(Seam.Chapter);
         passage.Segments.Select(s => s.Text).Should().Equal("It was late.", "Too late.", "Morning came.");
         passage.Segments.Select(s => s.SeamAfter).Should().Equal(Seam.Inline, Seam.Paragraph, Seam.Section);
+        passage.SeamAfter.Should().Be(Seam.Section);
     }
 
     [Fact]

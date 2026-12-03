@@ -24,9 +24,16 @@ public sealed class Passage
 
     public WriterId WriterId { get; }
 
+    /// <summary>
+    /// The seam that joins this passage to the one before: always stored, already resolved by <see cref="Story.AddPassage"/>.
+    /// <see cref="Seam.Chapter"/> for the first passage.
+    /// </summary>
     public Seam SeamBefore { get; }
 
     public IReadOnlyList<Segment> Segments { get; }
+
+    /// <summary>How the text continues after this passage: the seam after its last segment.</summary>
+    public Seam SeamAfter => Segments[^1].SeamAfter;
 
     internal static Passage Create(int number, WriterId writerId, Seam seamBefore, IEnumerable<Segment> segments)
     {

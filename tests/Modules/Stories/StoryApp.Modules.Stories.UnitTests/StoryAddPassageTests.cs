@@ -60,7 +60,7 @@ public class StoryAddPassageTests
         _story.AddPassage(_ai.Id, Seam.Paragraph, Text("Too late."));
         _story.AddPassage(_human.Id, Seam.Chapter, Text("Morning came."));
 
-        _story.Passages.Select(p => p.SeamBefore).Should().Equal(Seam.Inline, Seam.Paragraph, Seam.Chapter);
+        _story.Passages.Select(p => p.SeamBefore).Should().Equal(Seam.Chapter, Seam.Paragraph, Seam.Chapter);
     }
 
     [Fact]
@@ -72,11 +72,31 @@ public class StoryAddPassageTests
             .Should().ThrowExactly<DomainException>();
     }
 
-    [Fact]
-    public void AddPassage_FirstPassageNotInline_Throws()
+    [Theory]
+    [InlineData(null)]
+    [InlineData(Seam.Inline)]
+    [InlineData(Seam.Paragraph)]
+    public void AddPassage_FirstPassage_StartsWithChapter(Seam? seamBefore)
     {
-        FluentActions.Invoking(() => _story.AddPassage(_human.Id, Seam.Paragraph, Text("It was late.")))
-            .Should().ThrowExactly<DomainException>();
+        var passage = _story.AddPassage(_human.Id, seamBefore, Text("It was late."));
+
+        passage.SeamBefore.Should().Be(Seam.Chapter);
+    }
+
+    [Fact]
+    public void AddPassage_NoSeamBefore_TakesOverSeamAfterPreviousPassage()
+    {
+        _story.AddPassage(_human.Id, null, [new Segment("It was late.", Seam.Inline), new Segment("Too late.", Seam.Section)]);
+
+        _story.AddPassage(_ai.Id, null, Text("Morning came.")).SeamBefore.Should().Be(Seam.Section);
+    }
+
+    [Fact]
+    public void AddPassage_SeamBefore_OverridesSeamAfterPreviousPassage()
+    {
+        _story.AddPassage(_human.Id, null, [new Segment("It was late.", Seam.Section)]);
+
+        _story.AddPassage(_ai.Id, Seam.Paragraph, Text("Morning came.")).SeamBefore.Should().Be(Seam.Paragraph);
     }
 
     [Fact]
