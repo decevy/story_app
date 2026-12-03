@@ -4,6 +4,7 @@ Structural decisions are recorded here, one decision per file.
 
 | ADR | Title | Status |
 |---|---|---|
+| [0000](0000-architecture-decision-records.md) | Architecture decision records | Proposed |
 | [0001](0001-solution-structure.md) | Solution structure for the modular monolith | Accepted |
 | [0002](0002-data-ownership.md) | Data ownership per module | Accepted |
 | [0003](0003-module-communication.md) | Communication between modules | Accepted |
@@ -23,10 +24,12 @@ Structural decisions are recorded here, one decision per file.
 
 ## Rules
 
-- **One decision per ADR, about one page.** If it gets longer, it probably holds two decisions.
-- **An accepted ADR is not rewritten.** To change a decision, write a new ADR and set the old one's status to *Superseded by ADR-NNNN*. Fixing typos and broken links is fine.
+How we write and change ADRs, and what their status means, is itself a decision: see [ADR-0000](0000-architecture-decision-records.md). In short:
+
+- **An ADR always describes the current decision.** To change it, edit it and add a dated line under `## History`.
+- **One decision per ADR, about one page.** A new ADR is for a new subject only.
 - **Numbers are assigned in order** and never reused. The file name is `NNNN-short-title.md`.
-- **Status** is one of *Proposed*, *Accepted*, *Superseded by ADR-NNNN* or *Deprecated*.
+- **Status** is *Proposed* (in use, still learning), *Accepted* (has held up in real code), *Superseded by ADR-NNNN* (merged into another ADR) or *Deprecated*.
 
 ## Template
 
@@ -62,4 +65,8 @@ What we do, specific enough to act on.
 
 **Follow-up**
 - Work or decisions that follow from this one.
+
+## History
+
+- YYYY-MM-DD: what changed, and why. (Only once the decision changes.)
 ```

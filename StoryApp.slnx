@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/StoryApp.Common/StoryApp.Common.csproj" />
     <Project Path="src/StoryApp.Common.Api/StoryApp.Common.Api.csproj" />
     <Project Path="src/StoryApp.Host/StoryApp.Host.csproj" />
   </Folder>

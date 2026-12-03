@@ -47,7 +47,7 @@ Besides its layers, a module can have up to two **public projects**. These are t
 | Project | Holds | May depend on |
 |---|---|---|
 | **PublicApi** | Interfaces and DTOs for questions other modules may ask synchronously | nothing |
-| **IntegrationEvents** | Records of the events the module publishes | `StoryApp.Common` |
+| **IntegrationEvents** | Records of the events the module publishes | `StoryApp.Common.Application` |
 
 A module's Application project implements its own PublicApi and publishes its own IntegrationEvents. Like the layers, a public project is created only when another module first needs it. How modules use them is described in [ADR-0003](0003-module-communication.md).
 
@@ -56,7 +56,7 @@ A module's Application project implements its own PublicApi and publishes its ow
 ```
 src/
   StoryApp.Host/                                composes the modules into one application
-  StoryApp.Common/                              technical building blocks shared by the modules
+  StoryApp.Common.<Layer>/                      technical building blocks shared by the modules, one project per layer
   Modules/
     <Name>/
       StoryApp.Modules.<Name>.Domain/
@@ -95,12 +95,15 @@ The first slice needs `StoryApp.Host`, the four Stories projects and the three I
 
 ### Shared code
 
-`StoryApp.Common` holds technical building blocks that several modules need: messaging, the current user, module registration and similar plumbing.
+Technical building blocks that several modules need live in shared projects, one per layer: `StoryApp.Common.Domain`, `StoryApp.Common.Application`, `StoryApp.Common.Infrastructure` and `StoryApp.Common.Api`. Like a layer project, each is created when its first real code arrives.
 
-- It contains no domain concepts and references no module.
-- Something is added only when a second module needs it; code used by one module stays in that module.
+- **The layer rule holds for them too.** A module's layer may reference the Common project of its own layer and of the layers inside it, and a Common project may reference the Common projects of the layers inside it: `Identity.Api` uses `Common.Api`, a Domain project at most `Common.Domain`.
+- They contain no domain concepts and reference no module.
+- Code used by one module stays in that module, unless it is a pattern every module follows, such as turning errors into ProblemDetails.
 - Implementations that pull in heavy dependencies, such as a broker client, do not go here, so modules don't get them through Common.
-- Domain projects do not reference Common.
+- What goes where: turning errors into ProblemDetails in `Common.Api` ([ADR-0011](0011-error-handling.md)); `IEventBus`, `IIntegrationEventHandler<T>` and the current user in `Common.Application` ([ADR-0003](0003-module-communication.md)); their implementations and the `DbContext` setup ([ADR-0014](0014-ef-core-conventions.md)) in `Common.Infrastructure`.
+
+An earlier version of this ADR had one `StoryApp.Common` project for every layer. As soon as the Api layer needed shared code, that project would have brought ASP.NET Core into every Application project that referenced it, so it was split per layer.
 
 ## Consequences
 
@@ -116,3 +119,7 @@ The first slice needs `StoryApp.Host`, the four Stories projects and the three I
 
 **Follow-up**
 - Set up the solution according to this ADR.
+
+## History
+
+- 2026-12-03: shared code split into a project per layer instead of one `StoryApp.Common`, so that shared Api code does not reach the Application layer.

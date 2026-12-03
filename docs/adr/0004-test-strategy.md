@@ -30,7 +30,7 @@ The structure of [ADR-0001](0001-solution-structure.md) to [ADR-0003](0003-modul
 - **Architecture tests guard the boundaries** that the compiler cannot see on its own, for example:
   - a module references another module only through its PublicApi or IntegrationEvents;
   - each layer depends only on what the layer table allows, including the stated exceptions;
-  - `StoryApp.Common` references no module, and no Domain project references Common.
+  - no `StoryApp.Common.*` project references a module, and each follows the layer rule for shared code (a Domain project references at most `Common.Domain`).
 - Test projects follow the same rule as the rest: a test project is created when its first test arrives.
 
 ## Consequences

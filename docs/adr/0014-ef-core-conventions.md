@@ -41,4 +41,4 @@ PostgreSQL folds names without quotes to lower case. EF Core quotes every name a
 
 **Follow-up**
 - How migrations are applied in production, with the Kubernetes work.
-- A helper in `StoryApp.Common` that sets up a module's `DbContext` with these conventions, once a second module needs it.
+- A helper in `StoryApp.Common.Infrastructure` that sets up a module's `DbContext` with these conventions, once a second module needs it.
