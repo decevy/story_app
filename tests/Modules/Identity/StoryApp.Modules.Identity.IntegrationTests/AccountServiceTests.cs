@@ -1,7 +1,6 @@
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using StoryApp.Common;
 using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Infrastructure;
 using Xunit;
@@ -40,7 +39,7 @@ public sealed class AccountServiceTests : IAsyncDisposable
     {
         var email = Unique.Email();
 
-        var id = await AccountService.RegisterAsync(email, "Eline van der Wardt", Password, TestContext.Current.CancellationToken);
+        var id = (await AccountService.RegisterAsync(email, "Eline van der Wardt", Password, TestContext.Current.CancellationToken)).Value;
 
         var user = await Db.Users.SingleAsync(u => u.Id == id.Value, TestContext.Current.CancellationToken);
         user.Email.Should().Be(email);
@@ -50,23 +49,23 @@ public sealed class AccountServiceTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task Register_WithEmailAlreadyInUse_ThrowsConflict()
+    public async Task Register_WithEmailAlreadyInUse_ReturnsEmailInUse()
     {
         var email = Unique.Email();
         await AccountService.RegisterAsync(email, "J.R. Holloway", Password, TestContext.Current.CancellationToken);
 
         // Email addresses are compared case-insensitively.
-        var again = () => AccountService.RegisterAsync(
+        var again = await AccountService.RegisterAsync(
             email.ToUpperInvariant(), "C.A. Ashvale", Password, TestContext.Current.CancellationToken);
 
-        await again.Should().ThrowAsync<ConflictException>();
+        again.Errors.Should().Equal(IdentityErrors.EmailInUse);
     }
 
     [Fact]
     public async Task Register_WithPenNameInUse_SavesBothAccounts()
     {
-        var first = await AccountService.RegisterAsync(Unique.Email(), "Sophie Lindqvist", Password, TestContext.Current.CancellationToken);
-        var second = await AccountService.RegisterAsync(Unique.Email(), "Sophie Lindqvist", Password, TestContext.Current.CancellationToken);
+        var first = (await AccountService.RegisterAsync(Unique.Email(), "Sophie Lindqvist", Password, TestContext.Current.CancellationToken)).Value;
+        var second = (await AccountService.RegisterAsync(Unique.Email(), "Sophie Lindqvist", Password, TestContext.Current.CancellationToken)).Value;
 
         second.Should().NotBe(first);
     }
@@ -77,7 +76,7 @@ public sealed class AccountServiceTests : IAsyncDisposable
     [InlineData("Éline", "Éline")] // "É" as E + combining accent becomes the single character É.
     public async Task Register_WithUntidyPenName_SavesItCleanedUp(string typed, string saved)
     {
-        var id = await AccountService.RegisterAsync(Unique.Email(), typed, Password, TestContext.Current.CancellationToken);
+        var id = (await AccountService.RegisterAsync(Unique.Email(), typed, Password, TestContext.Current.CancellationToken)).Value;
 
         var user = await Db.Users.SingleAsync(u => u.Id == id.Value, TestContext.Current.CancellationToken);
         user.PenName.Should().Be(saved);

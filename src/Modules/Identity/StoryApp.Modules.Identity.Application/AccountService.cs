@@ -1,3 +1,4 @@
+using ErrorOr;
 using StoryApp.Modules.Identity.Application.Ids;
 
 namespace StoryApp.Modules.Identity.Application;
@@ -11,6 +12,7 @@ public sealed class AccountService(IUserAccounts accounts)
     /// Creates an account. The API has already checked the shape of the input; the pen name is
     /// cleaned up here, so it is stored the same way however it was typed.
     /// </summary>
-    public Task<UserId> RegisterAsync(string email, string penName, string password, CancellationToken cancellationToken)
+    /// <returns>The new account's id, or <see cref="IdentityErrors.EmailInUse"/>.</returns>
+    public Task<ErrorOr<UserId>> RegisterAsync(string email, string penName, string password, CancellationToken cancellationToken)
         => accounts.CreateAsync(email, PenNameRules.Clean(penName), password, cancellationToken);
 }

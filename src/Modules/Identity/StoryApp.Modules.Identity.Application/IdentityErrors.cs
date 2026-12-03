@@ -1,0 +1,11 @@
+using ErrorOr;
+
+namespace StoryApp.Modules.Identity.Application;
+
+/// <summary>
+/// The expected outcomes of the Identity module (ADR-0011). The codes are a contract with the frontend: never rename them.
+/// </summary>
+public static class IdentityErrors
+{
+    public static Error EmailInUse => Error.Conflict("identity.email_in_use", "The email address is already in use.");
+}

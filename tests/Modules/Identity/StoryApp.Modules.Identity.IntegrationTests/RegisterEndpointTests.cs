@@ -49,6 +49,7 @@ public sealed class RegisterEndpointTests(TestAppFactory factory)
         response2.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response2.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken);
         problem!.Status.Should().Be(409);
+        problem.Extensions["code"]!.ToString().Should().Be("identity.email_in_use");
     }
 
     private Task<HttpResponseMessage> RegisterAsync(string email, string penName, string password)

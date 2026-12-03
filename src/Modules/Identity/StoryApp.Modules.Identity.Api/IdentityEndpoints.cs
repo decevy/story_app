@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
+using StoryApp.Common.Api;
 using StoryApp.Modules.Identity.Application;
 
 namespace StoryApp.Modules.Identity.Api;
@@ -12,7 +13,7 @@ public static class IdentityEndpoints
     {
         var auth = endpoints.MapGroup("/api/auth");
 
-        // The error answers don't come from the handler: 400 from validation, 409 from the host's exception handler.
+        // For OpenAPI: the return type says an error answer can come, not which one. The 400 comes from validation, before the handler runs.
         auth.MapPost("/register", RegisterAsync)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status409Conflict);
@@ -21,11 +22,15 @@ public static class IdentityEndpoints
     }
 
     // No Location header yet: there is no endpoint to fetch a user.
-    private static async Task<Created<RegisterResponse>> RegisterAsync(
+    private static async Task<Results<Created<RegisterResponse>, ProblemHttpResult>> RegisterAsync(
         RegisterRequest request, AccountService accounts, CancellationToken cancellationToken)
     {
-        var id = await accounts.RegisterAsync(request.Email, request.PenName, request.Password, cancellationToken);
+        var result = await accounts.RegisterAsync(request.Email, request.PenName, request.Password, cancellationToken);
+        if (result.IsError)
+        {
+            return result.Errors.ToProblem();
+        }
 
-        return TypedResults.Created((string?)null, new RegisterResponse(id, PenNameRules.Clean(request.PenName)));
+        return TypedResults.Created((string?)null, new RegisterResponse(result.Value, PenNameRules.Clean(request.PenName)));
     }
 }
