@@ -18,6 +18,10 @@ public static class IdentityEndpoints
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status409Conflict);
 
+        auth.MapPost("/login", LogInAsync)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
         return endpoints;
     }
 
@@ -32,5 +36,22 @@ public static class IdentityEndpoints
         }
 
         return TypedResults.Created((string?)null, new RegisterResponse(result.Value, PenNameRules.Clean(request.PenName)));
+    }
+
+    // The access token goes in the body, the refresh token only in its cookie.
+    private static async Task<Results<Ok<LoginResponse>, ProblemHttpResult>> LogInAsync(
+        LoginRequest request, SessionService sessions, HttpResponse response, TimeProvider time, CancellationToken cancellationToken)
+    {
+        var result = await sessions.LogInAsync(request.Email, request.Password, cancellationToken);
+        if (result.IsError)
+        {
+            return result.Errors.ToProblem();
+        }
+
+        var started = result.Value;
+        RefreshTokenCookie.Set(response, started.RefreshToken, started.ExpiresAt);
+
+        var expiresIn = (int)(started.AccessToken.ExpiresAt - time.GetUtcNow()).TotalSeconds;
+        return TypedResults.Ok(new LoginResponse(started.AccessToken.Value, expiresIn));
     }
 }
