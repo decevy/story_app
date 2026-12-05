@@ -76,6 +76,7 @@ public class StoryAddPassageTests
     [InlineData(null)]
     [InlineData(Seam.Inline)]
     [InlineData(Seam.Paragraph)]
+    [InlineData(Seam.Chapter)]
     public void AddPassage_FirstPassage_StartsWithChapter(Seam? seamBefore)
     {
         var passage = _story.AddPassage(_human.Id, seamBefore, Text("It was late."));
