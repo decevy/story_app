@@ -68,6 +68,14 @@ dotnet ef database update --project src/Modules/Identity/StoryApp.Modules.Identi
 
 To add a migration, use `dotnet ef migrations add <Name>` with the same `--project` and `--startup-project`.
 
+**Signing key for access tokens**
+
+Identity signs access tokens with a private EC key (ES256, [ADR-0012](docs/adr/0012-authentication.md)). `appsettings.Development.json` holds a fixed key that is only valid on developer machines. Anywhere else, create a key and supply it as the setting `Identity:AccessTokens:SigningKey`, in Kubernetes from a Secret as the environment variable `Identity__AccessTokens__SigningKey`:
+
+```sh
+openssl ecparam -name prime256v1 -genkey -noout   # prints the key in PEM
+```
+
 **Run the app**
 
 - Host: start `src/StoryApp.Host` from the IDE (F5, profile `http`), or `dotnet run --project src/StoryApp.Host`. It listens on `http://localhost:5080`.

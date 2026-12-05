@@ -34,6 +34,13 @@ public static class DependencyInjection
         services.AddScoped<IUserAccounts, UserAccounts>();
         services.AddScoped<IUserSessions, UserSessions>();
 
+        services.AddOptions<AccessTokenOptions>()
+            .BindConfiguration(AccessTokenOptions.Section)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        // One instance: the signing key is read once, at startup.
+        services.AddSingleton<IAccessTokens, JwtAccessTokens>();
+
         return services;
     }
 }

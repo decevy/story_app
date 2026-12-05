@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
 using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Infrastructure;
 using Xunit;
@@ -62,6 +63,18 @@ public sealed class SessionServiceTests : IAsyncDisposable
         session.UserId.Should().Be(userId.Value);
         session.TokenHash.Should().Equal(SHA256.HashData(secret));
         session.ExpiresAt.Should().BeCloseTo(started.ExpiresAt, TimeSpan.FromMilliseconds(1));
+    }
+
+    [Fact]
+    public async Task LogIn_WithCorrectPassword_ReturnsAccessTokenForTheUser()
+    {
+        var email = Unique.Email();
+        var userId = (await AccountService.RegisterAsync(email, "C.A. Ashvale", Password, Ct)).Value;
+
+        var started = (await SessionService.LogInAsync(email, Password, Ct)).Value;
+
+        new JsonWebToken(started.AccessToken.Value).Subject.Should().Be(userId.Value.ToString());
+        started.AccessToken.ExpiresAt.Should().BeBefore(started.ExpiresAt);
     }
 
     [Fact]

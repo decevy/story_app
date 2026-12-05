@@ -11,7 +11,11 @@ namespace StoryApp.Modules.Identity.Application;
 /// <c>&lt;session id&gt;.&lt;secret&gt;</c>; only the SHA-256 hash of the secret is stored (ADR-0012).
 /// </summary>
 public sealed class SessionService(
-    IUserAccounts accounts, IUserSessions sessions, TimeProvider time, IOptions<SessionOptions> options)
+    IUserAccounts accounts,
+    IUserSessions sessions,
+    IAccessTokens accessTokens,
+    TimeProvider time,
+    IOptions<SessionOptions> options)
 {
     private const int SecretLength = 32;
 
@@ -34,6 +38,6 @@ public sealed class SessionService(
         await sessions.StartAsync(id, userId.Value, SHA256.HashData(secret), now, expiresAt, cancellationToken);
         var refreshToken = $"{id.Value}.{Base64Url.EncodeToString(secret)}";
 
-        return new StartedSession(id, userId.Value, refreshToken, expiresAt);
+        return new StartedSession(id, userId.Value, refreshToken, expiresAt, accessTokens.Issue(userId.Value));
     }
 }
