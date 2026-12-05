@@ -42,4 +42,29 @@ internal sealed class UserAccounts(UserManager<User> userManager) : IUserAccount
 
         return UserId.From(user.Id);
     }
+
+    public async Task<ErrorOr<UserId>> CheckPasswordAsync(string email, string password, CancellationToken cancellationToken)
+    {
+        // The same checks as Identity's SignInManager.CheckPasswordSignInAsync, which lives in ASP.NET Core itself.
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            return IdentityErrors.InvalidCredentials;
+        }
+
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            return IdentityErrors.LockedOut;
+        }
+
+        if (!await userManager.CheckPasswordAsync(user, password))
+        {
+            // Counts the failure; the last allowed one locks the account.
+            await userManager.AccessFailedAsync(user);
+            return await userManager.IsLockedOutAsync(user) ? IdentityErrors.LockedOut : IdentityErrors.InvalidCredentials;
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);
+        return UserId.From(user.Id);
+    }
 }

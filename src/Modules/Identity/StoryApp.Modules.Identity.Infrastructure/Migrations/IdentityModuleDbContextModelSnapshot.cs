@@ -16,7 +16,7 @@ partial class IdentityModuleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261130230500_AddPenName";
+    public override string LastMigrationId => "20261205184949_AddSessions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -107,6 +107,39 @@ partial class IdentityModuleDbContextModelSnapshot : ModelSnapshot
                     .HasName("pk_user_tokens");
 
                 b.ToTable("user_tokens", "identity");
+            });
+
+        modelBuilder.Entity("StoryApp.Modules.Identity.Infrastructure.Session", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expires_at");
+
+                b.Property<byte[]>("TokenHash")
+                    .IsRequired()
+                    .HasColumnType("bytea")
+                    .HasColumnName("token_hash");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_sessions");
+
+                b.HasIndex("UserId")
+                    .HasDatabaseName("ix_sessions_user_id");
+
+                b.ToTable("sessions", "identity");
             });
 
         modelBuilder.Entity("StoryApp.Modules.Identity.Infrastructure.User", b =>
@@ -225,6 +258,16 @@ partial class IdentityModuleDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_user_tokens_users_user_id");
+            });
+
+        modelBuilder.Entity("StoryApp.Modules.Identity.Infrastructure.Session", b =>
+            {
+                b.HasOne("StoryApp.Modules.Identity.Infrastructure.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_sessions_users_user_id");
             });
 #pragma warning restore 612, 618
     }

@@ -6,12 +6,14 @@ using StoryApp.Modules.Identity.Application;
 namespace StoryApp.Modules.Identity.Infrastructure;
 
 /// <summary>
-/// The Identity module's tables, in its own schema. Users only, without roles.
+/// The Identity module's tables, in its own schema: users (without roles) and their sessions.
 /// </summary>
 internal sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbContext> options)
     : IdentityUserContext<User, Guid>(options)
 {
     public const string Schema = "identity";
+
+    public DbSet<Session> Sessions => Set<Session>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -27,6 +29,11 @@ internal sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbC
             user.HasIndex(u => u.NormalizedUserName).HasDatabaseName("ix_users_normalized_user_name");
             // Identity checks this too, but only the database can stop two registrations at the same moment.
             user.HasIndex(u => u.NormalizedEmail).HasDatabaseName("ix_users_normalized_email").IsUnique();
+        });
+        builder.Entity<Session>(session =>
+        {
+            session.ToTable("sessions");
+            session.HasOne<User>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
         });
         builder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
         builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");

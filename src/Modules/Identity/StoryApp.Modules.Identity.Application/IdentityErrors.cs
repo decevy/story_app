@@ -8,4 +8,10 @@ namespace StoryApp.Modules.Identity.Application;
 public static class IdentityErrors
 {
     public static Error EmailInUse => Error.Conflict("identity.email_in_use", "The email address is already in use.");
+
+    public static Error InvalidCredentials =>
+        Error.Unauthorized("identity.invalid_credentials", "The email address or password is incorrect.");
+
+    public static Error LockedOut =>
+        Error.Unauthorized("identity.locked_out", "Too many failed attempts. Try again later.");
 }

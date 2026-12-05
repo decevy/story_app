@@ -32,6 +32,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<IdentityModuleDbContext>();
 
         services.AddScoped<IUserAccounts, UserAccounts>();
+        services.AddScoped<IUserSessions, UserSessions>();
 
         return services;
     }
