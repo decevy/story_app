@@ -76,6 +76,12 @@ Identity signs access tokens with a private EC key (ES256, [ADR-0012](docs/adr/0
 openssl ecparam -name prime256v1 -genkey -noout   # prints the key in PEM
 ```
 
+Whatever checks tokens (the Host, later other services) gets only the public half, as `Authentication:Jwt:PublicKey` (not a secret):
+
+```sh
+openssl ec -pubout -in signing-key.pem   # the public key of a key saved as signing-key.pem
+```
+
 **Run the app**
 
 - Host: start `src/StoryApp.Host` from the IDE (F5, profile `http`), or `dotnet run --project src/StoryApp.Host`. It listens on `http://localhost:5080`.

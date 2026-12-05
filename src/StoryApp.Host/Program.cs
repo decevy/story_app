@@ -1,3 +1,4 @@
+using StoryApp.Host;
 using StoryApp.Modules.Identity.Api;
 using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Infrastructure;
@@ -10,6 +11,8 @@ builder.Services.AddHealthChecks();
 // expected outcomes → the status their endpoint returns, exceptions → 500.
 builder.Services.AddProblemDetails();
 
+builder.Services.AddJwtAuthentication();
+
 // Each module layer registers its own services; the host composes them (ADR-0013).
 builder.Services.AddIdentityApi();
 builder.Services.AddIdentityApplication();
@@ -19,7 +22,10 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 
-app.MapHealthChecks("/health");
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.MapIdentityEndpoints();
 

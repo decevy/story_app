@@ -33,10 +33,13 @@ csharp_new_line_before_open_brace = all
 csharp_new_line_before_else = true
 csharp_new_line_before_catch = true
 csharp_new_line_before_finally = true
-csharp_prefer_braces = true:warning
+# Braces optional for a single statement, on the same line or the next
+csharp_prefer_braces = false
 
 # Modern language features
 dotnet_style_prefer_auto_properties = true:suggestion
+# if/return stays as if/return; no ?: suggestion (IDE0046)
+dotnet_style_prefer_conditional_expression_over_return = false
 csharp_style_prefer_primary_constructors = true:suggestion
 dotnet_style_readonly_field = true:warning
 dotnet_style_qualification_for_field = false:warning

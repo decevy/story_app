@@ -15,4 +15,7 @@ public interface IUserAccounts
     /// password, deliberately the same) or <see cref="IdentityErrors.LockedOut"/>.
     /// </summary>
     Task<ErrorOr<UserId>> CheckPasswordAsync(string email, string password, CancellationToken cancellationToken);
+
+    /// <summary>The account with this id, or <c>null</c> if there is none.</summary>
+    Task<Account?> FindAsync(UserId id, CancellationToken cancellationToken);
 }

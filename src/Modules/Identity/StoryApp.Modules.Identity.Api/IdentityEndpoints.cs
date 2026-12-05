@@ -1,9 +1,11 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using StoryApp.Common.Api;
 using StoryApp.Modules.Identity.Application;
+using StoryApp.Modules.Identity.Application.Ids;
 
 namespace StoryApp.Modules.Identity.Api;
 
@@ -15,11 +17,17 @@ public static class IdentityEndpoints
 
         // For OpenAPI: the return type says an error answer can come, not which one. The 400 comes from validation, before the handler runs.
         auth.MapPost("/register", RegisterAsync)
+            .AllowAnonymous()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status409Conflict);
 
         auth.MapPost("/login", LogInAsync)
+            .AllowAnonymous()
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        // Protected by the host's default policy: without a valid token the answer is a 401 before this runs.
+        auth.MapGet("/me", GetMeAsync)
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         return endpoints;
@@ -53,5 +61,23 @@ public static class IdentityEndpoints
 
         var expiresIn = (int)(started.AccessToken.ExpiresAt - time.GetUtcNow()).TotalSeconds;
         return TypedResults.Ok(new LoginResponse(started.AccessToken.Value, expiresIn));
+    }
+
+    private static async Task<Results<Ok<MeResponse>, ProblemHttpResult>> GetMeAsync(
+        ClaimsPrincipal user, AccountService accounts, CancellationToken cancellationToken)
+    {
+        // A valid token always has a "sub"; anything else is treated like an account that no longer exists.
+        if (!Guid.TryParse(user.FindFirstValue("sub"), out var id) || id == Guid.Empty)
+        {
+            return new[] { IdentityErrors.UnknownUser }.ToProblem();
+        }
+
+        var result = await accounts.GetAsync(UserId.From(id), cancellationToken);
+        if (result.IsError)
+        {
+            return result.Errors.ToProblem();
+        }
+
+        return TypedResults.Ok(new MeResponse(result.Value.Id, result.Value.Email, result.Value.PenName));
     }
 }

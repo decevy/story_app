@@ -7,7 +7,7 @@ using StoryApp.Modules.Identity.Application.Ids;
 
 namespace StoryApp.Modules.Identity.Infrastructure;
 
-internal sealed class UserAccounts(UserManager<User> userManager) : IUserAccounts
+internal sealed class UserAccounts(UserManager<User> userManager, IdentityModuleDbContext db) : IUserAccounts
 {
     // The user name is the email address, so a taken address is reported under both codes.
     private static readonly string[] _emailInUseCodes =
@@ -67,4 +67,11 @@ internal sealed class UserAccounts(UserManager<User> userManager) : IUserAccount
         await userManager.ResetAccessFailedCountAsync(user);
         return UserId.From(user.Id);
     }
+
+    // A projection: only these three columns are read, and nothing is tracked.
+    public Task<Account?> FindAsync(UserId id, CancellationToken cancellationToken)
+        => db.Users
+            .Where(user => user.Id == id.Value)
+            .Select(user => new Account(UserId.From(user.Id), user.Email!, user.PenName))
+            .SingleOrDefaultAsync(cancellationToken);
 }
