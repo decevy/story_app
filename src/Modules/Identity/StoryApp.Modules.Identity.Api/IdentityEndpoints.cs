@@ -35,6 +35,10 @@ public static class IdentityEndpoints
             .AllowAnonymous()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
+        // Open for the same reason as refresh. Always 204: afterwards there is no session, whatever came in.
+        auth.MapPost("/logout", LogOutAsync)
+            .AllowAnonymous();
+
         // Protected by the host's default policy: without a valid token the answer is a 401 before this runs.
         auth.MapGet("/me", GetMeAsync)
             .ProducesProblem(StatusCodes.Status401Unauthorized);
@@ -83,6 +87,17 @@ public static class IdentityEndpoints
         }
 
         return TypedResults.Ok(Answer(result.Value, response, time));
+    }
+
+    private static async Task<NoContent> LogOutAsync(
+        HttpRequest request, HttpResponse response, SessionService sessions, CancellationToken cancellationToken)
+    {
+        var refreshToken = RefreshTokenCookie.Read(request);
+        if (refreshToken is not null)
+            await sessions.LogOutAsync(refreshToken, cancellationToken);
+
+        RefreshTokenCookie.Delete(response);
+        return TypedResults.NoContent();
     }
 
     // The access token goes in the body, the refresh token only in its cookie.

@@ -210,6 +210,52 @@ public sealed class SessionServiceTests : IAsyncDisposable
         result.Errors.Should().Equal(IdentityErrors.InvalidRefreshToken);
     }
 
+    [Fact]
+    public async Task LogOut_WithCurrentToken_EndsTheSession()
+    {
+        var (_, started) = await RegisterAndLogInAsync();
+
+        await SessionService.LogOutAsync(started.RefreshToken.Value, Ct);
+
+        (await Db.Sessions.AnyAsync(s => s.Id == started.Id.Value, Ct)).Should().BeFalse();
+        (await SessionService.RefreshAsync(started.RefreshToken.Value, Ct)).Errors.Should().Equal(IdentityErrors.InvalidRefreshToken);
+    }
+
+    [Fact]
+    public async Task LogOut_WithReplacedToken_EndsTheSession()
+    {
+        var (_, first) = await RegisterAndLogInAsync();
+        var second = (await SessionService.RefreshAsync(first.RefreshToken.Value, Ct)).Value;
+
+        await SessionService.LogOutAsync(first.RefreshToken.Value, Ct);
+
+        (await Db.Sessions.AnyAsync(s => s.Id == first.Id.Value, Ct)).Should().BeFalse();
+        (await SessionService.RefreshAsync(second.RefreshToken.Value, Ct)).Errors.Should().Equal(IdentityErrors.InvalidRefreshToken);
+    }
+
+    [Fact]
+    public async Task LogOut_LeavesOtherSessionsOfTheUserAlone()
+    {
+        var email = Unique.Email();
+        await AccountService.RegisterAsync(email, "Mara Okonkwo", Password, Ct);
+        var phone = (await SessionService.LogInAsync(email, Password, Ct)).Value;
+        var laptop = (await SessionService.LogInAsync(email, Password, Ct)).Value;
+
+        await SessionService.LogOutAsync(phone.RefreshToken.Value, Ct);
+
+        (await Db.Sessions.AnyAsync(s => s.Id == laptop.Id.Value, Ct)).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("not-a-token")]
+    [InlineData("0193f2a4-7c1e-7b2a-9d3f-1a2b3c4d5e6f.Xk9vQ2pLXk9vQ2pLXk9vQ2pLXk9vQ2pLXk9vQ2pLXk8")]
+    public async Task LogOut_WithMalformedOrUnknownToken_DoesNothing(string token)
+    {
+        var act = () => SessionService.LogOutAsync(token, Ct);
+
+        await act.Should().NotThrowAsync();
+    }
+
     private async Task<(UserId UserId, SessionTokens Tokens)> RegisterAndLogInAsync()
     {
         var email = Unique.Email();

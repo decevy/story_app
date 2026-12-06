@@ -6,7 +6,7 @@ using StoryApp.Modules.Identity.Application.Accounts;
 namespace StoryApp.Modules.Identity.Application.Sessions;
 
 /// <summary>
-/// Sessions: logging in, refreshing (and later, logging out). Each session has one refresh token that is replaced on
+/// Sessions: logging in, refreshing and logging out. Each session has one refresh token that is replaced on
 /// every refresh; an old one coming back means it was copied, so the session ends (ADR-0012). The store makes the
 /// tokens and keeps their hashes; the rules for when a token still works are here.
 /// </summary>
@@ -71,5 +71,16 @@ public sealed class SessionService(
         }
 
         return new SessionTokens(session.Id, session.UserId, newRefreshToken, accessTokens.Issue(session.UserId));
+    }
+
+    /// <summary>
+    /// Ends the session the refresh token belongs to, also when the token is an earlier one or the session has
+    /// expired. Anything that is no token of a session is ignored: afterwards there is no session either way.
+    /// </summary>
+    public async Task LogOutAsync(string refreshToken, CancellationToken cancellationToken)
+    {
+        var session = await sessions.FindAsync(refreshToken, cancellationToken);
+        if (session is not null)
+            await sessions.DeleteAsync(session.Id, cancellationToken);
     }
 }
