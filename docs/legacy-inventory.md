@@ -2,6 +2,8 @@
 
 What the previous version in `legacy/` (tag `v0-legacy`) contains, and what we do with each part before rebuilding.
 
+> A snapshot from the start of the rebuild. Where it disagrees with `GLOSSARY.md`, the ADRs or the code, those win.
+
 Each part gets one decision:
 
 - **Keep**: the idea comes back. It is rebuilt in the new structure, not copied.
