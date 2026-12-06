@@ -1,7 +1,9 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using StoryApp.Modules.Identity.Application;
+using StoryApp.Modules.Identity.Application.Accounts;
+using StoryApp.Modules.Identity.Infrastructure.Accounts;
+using StoryApp.Modules.Identity.Infrastructure.Sessions;
 
 namespace StoryApp.Modules.Identity.Infrastructure;
 

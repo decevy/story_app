@@ -1,7 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using StoryApp.Modules.Identity.Application;
+using StoryApp.Modules.Identity.Application.AccessTokens;
+using StoryApp.Modules.Identity.Application.Accounts;
+using StoryApp.Modules.Identity.Application.Sessions;
+using StoryApp.Modules.Identity.Infrastructure.AccessTokens;
+using StoryApp.Modules.Identity.Infrastructure.Accounts;
+using StoryApp.Modules.Identity.Infrastructure.Sessions;
 
 namespace StoryApp.Modules.Identity.Infrastructure;
 

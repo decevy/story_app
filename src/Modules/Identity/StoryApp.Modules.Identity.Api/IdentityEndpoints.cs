@@ -1,11 +1,15 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using StoryApp.Common.Api;
-using StoryApp.Modules.Identity.Application;
+using StoryApp.Modules.Identity.Api.Accounts;
+using StoryApp.Modules.Identity.Api.Sessions;
+using StoryApp.Modules.Identity.Application.Accounts;
 using StoryApp.Modules.Identity.Application.Ids;
+using StoryApp.Modules.Identity.Application.Sessions;
+using StoryApp.Modules.Identity.Application;
 
 namespace StoryApp.Modules.Identity.Api;
 
