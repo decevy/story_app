@@ -27,10 +27,10 @@ public sealed class SessionService(
         }
 
         var now = time.GetUtcNow();
-        var (id, refreshToken) = await sessions.StartAsync(
+        var session = await sessions.StartAsync(
             userId.Value, now, now + options.Value.Lifetime, cancellationToken);
 
-        return new SessionTokens(id, userId.Value, refreshToken, accessTokens.Issue(userId.Value));
+        return new SessionTokens(session.Id, userId.Value, session.RefreshToken, accessTokens.Issue(userId.Value));
     }
 
     /// <summary>

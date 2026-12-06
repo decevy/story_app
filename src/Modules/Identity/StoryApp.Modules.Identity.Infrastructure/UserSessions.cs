@@ -6,7 +6,7 @@ namespace StoryApp.Modules.Identity.Infrastructure;
 
 internal sealed class UserSessions(IdentityModuleDbContext db) : IUserSessions
 {
-    public async Task<(SessionId Id, RefreshToken RefreshToken)> StartAsync(
+    public async Task<NewSession> StartAsync(
         UserId userId, DateTimeOffset createdAt, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
         var id = SessionId.New();
@@ -22,7 +22,7 @@ internal sealed class UserSessions(IdentityModuleDbContext db) : IUserSessions
         });
         await db.SaveChangesAsync(cancellationToken);
 
-        return (id, new RefreshToken(token, expiresAt));
+        return new NewSession(id, new RefreshToken(token, expiresAt));
     }
 
     public async Task<FoundSession?> FindAsync(string refreshToken, CancellationToken cancellationToken)

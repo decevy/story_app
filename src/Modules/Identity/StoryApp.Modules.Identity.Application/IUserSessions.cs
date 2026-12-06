@@ -9,7 +9,7 @@ namespace StoryApp.Modules.Identity.Application;
 public interface IUserSessions
 {
     /// <summary>Saves a new session and returns its first refresh token.</summary>
-    Task<(SessionId Id, RefreshToken RefreshToken)> StartAsync(
+    Task<NewSession> StartAsync(
         UserId userId, DateTimeOffset createdAt, DateTimeOffset expiresAt, CancellationToken cancellationToken);
 
     /// <summary>
@@ -21,7 +21,7 @@ public interface IUserSessions
     /// <summary>
     /// Replaces the refresh token with a new one and moves the end of the session, but only if
     /// <paramref name="currentRefreshToken"/> is still the session's current one. Returns <c>null</c> if another
-    /// request replaced it first.
+    /// request replaced it first. It does not check whether the session has ended: that is the caller's job.
     /// </summary>
     Task<RefreshToken?> RotateAsync(
         string currentRefreshToken, DateTimeOffset expiresAt, CancellationToken cancellationToken);
