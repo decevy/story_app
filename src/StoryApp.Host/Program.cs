@@ -13,7 +13,7 @@ builder.Services.AddProblemDetails();
 
 builder.Services.AddJwtAuthentication();
 
-// Each module layer registers its own services; the host composes them (ADR-0013).
+// Each module layer registers its own services; the host composes them.
 builder.Services.AddIdentityApi();
 builder.Services.AddIdentityApplication();
 builder.Services.AddIdentityInfrastructure(builder.Configuration);

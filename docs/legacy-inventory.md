@@ -138,7 +138,7 @@ Frontend paths are relative to `storyapp-ng/`.
 
 | Part | Path | Decision | Explanation |
 |---|---|---|---|
-| ESLint boundaries (`app → features → shared → core`, features never import each other, `src/testing` only from specs) | `eslint.config.js` | Keep | The frontend counterpart of the architecture tests in [ADR-0004](adr/0004-test-strategy.md): the linter guards the boundaries. |
+| ESLint boundaries (`app → features → shared → core`, features never import each other, `src/testing` only from specs) | `eslint.config.js` | Keep | The frontend counterpart of the backend architecture tests: the linter guards the boundaries. |
 | ESLint base config and `simple-import-sort` | `eslint.config.js` | Keep | One import order and the Angular lint rules, so reviews are about content. |
 | Prettier (width 100, single quotes, Tailwind class sorting, Angular HTML parser) and `.editorconfig` | `.prettierrc`, `.editorconfig` | Keep | No more discussion about formatting. |
 | Vitest with Testing Library and jsdom (`ng test`, coverage in CI) | `package.json`, `tsconfig.spec.json` | Keep | Angular's default runner; Testing Library keeps specs about what the user sees. |
@@ -155,7 +155,7 @@ Only packages not already covered by a section above.
 | Swashbuckle (Swagger UI) next to an unused `Microsoft.AspNetCore.OpenApi` | `StoryApp/StoryApp.Api/StoryApp.Api.csproj`, `Program.cs` | Drop | .NET has OpenAPI built in (`MapOpenApi`); a UI such as Scalar can sit on top, and Swashbuckle is no longer the template default. |
 | StackExchange.Redis and Azure.Storage.Blobs | `StoryApp.Infrastructure/StoryApp.Infrastructure.csproj`, `appsettings*.json` | Drop | Referenced but never used; added again when a feature needs them, such as the broker or images. |
 | `Microsoft.AspNetCore.SignalR` 1.2.0 and `Microsoft.Extensions.Configuration` | `StoryApp.Api.csproj`, `StoryApp.Services.csproj` | Drop | Both are part of the ASP.NET Core shared framework. |
-| EF Core with Npgsql | `StoryApp.Infrastructure.csproj` | Keep | PostgreSQL through EF Core, per [ADR-0002](adr/0002-data-ownership.md) and [ADR-0004](adr/0004-test-strategy.md). |
+| EF Core with Npgsql | `StoryApp.Infrastructure.csproj` | Keep | PostgreSQL through EF Core, per [ADR-0002](adr/0002-data-ownership.md); integration tests run against real PostgreSQL. |
 | BCrypt and the JWT packages | `StoryApp.Services.csproj`, `StoryApp.Api.csproj`, `StoryApp.Infrastructure.csproj` | Reassess | They follow the auth decision (see Auth). |
 | `@angular/cdk` | `storyapp-ng/package.json` | Drop | Installed but never imported. |
 | `@angular/aria` | `storyapp-ng/package.json` | Keep | Accessible, unstyled primitives fit a custom Tailwind look. |
@@ -169,7 +169,7 @@ Only packages not already covered by a section above.
 | PostgreSQL in docker-compose | `StoryApp/docker-compose.yml` | Keep | The local database; the image is `postgres:15`, so the version is picked again when it is set up. |
 | Redis and pgAdmin in docker-compose | `StoryApp/docker-compose.yml` | Drop | Redis has no function; a database GUI can be a tool on your own machine. |
 | CI workflow (format, lint, test and build per app, plus an end-to-end job) | `.github/workflows/ci.yml` | Keep | The shape stays; the steps are rewritten for the new solution. |
-| End-to-end job that starts the API, which migrates and seeds on start | `.github/workflows/ci.yml` | Reassess | Follows the seeding decision; [ADR-0004](adr/0004-test-strategy.md) already uses Testcontainers for integration tests. |
+| End-to-end job that starts the API, which migrates and seeds on start | `.github/workflows/ci.yml` | Reassess | Follows the seeding decision; integration tests already use Testcontainers. |
 | End-to-end spec and its helpers | `storyapp-ng/e2e/*` | Keep | A checklist for the main flows, not code to copy. |
 | Dev server proxy for `/api` and `/storyHub` | `storyapp-ng/proxy.conf.mjs` | Keep | Lets the frontend call the API on the same origin during development. |
 | Node version pin | `storyapp-ng/.nvmrc` | Keep | Everyone and CI run the same Node version. |
