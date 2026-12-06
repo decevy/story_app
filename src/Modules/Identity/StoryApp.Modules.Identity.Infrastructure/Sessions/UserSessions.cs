@@ -9,33 +9,30 @@ internal sealed class UserSessions(IdentityModuleDbContext db) : IUserSessions
     public async Task<NewSession> StartAsync(
         UserId userId, DateTimeOffset createdAt, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
-        var id = SessionId.New();
-        var (token, secretHash) = RefreshTokenFormat.Create(id);
+        var token = RefreshTokenParts.New(SessionId.New());
 
         db.Sessions.Add(new Session
         {
-            Id = id.Value,
+            Id = token.SessionId.Value,
             UserId = userId.Value,
-            RefreshTokenHash = secretHash,
+            RefreshTokenHash = token.SecretHash(),
             CreatedAt = createdAt,
             ExpiresAt = expiresAt,
         });
         await db.SaveChangesAsync(cancellationToken);
 
-        return new NewSession(id, new RefreshToken(token, expiresAt));
+        return new NewSession(token.SessionId, new RefreshToken(token.Format(), expiresAt));
     }
 
     public async Task<FoundSession?> FindAsync(string refreshToken, CancellationToken cancellationToken)
     {
-        var parsed = RefreshTokenFormat.Parse(refreshToken);
-        if (parsed is null)
+        var token = RefreshTokenParts.Parse(refreshToken);
+        if (token is null)
             return null;
-
-        var (id, secret) = parsed.Value;
 
         // A projection: read only, nothing tracked.
         var session = await db.Sessions
-            .Where(session => session.Id == id.Value)
+            .Where(session => session.Id == token.SessionId.Value)
             .Select(session => new { session.UserId, session.RefreshTokenHash, session.ExpiresAt })
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -43,30 +40,30 @@ internal sealed class UserSessions(IdentityModuleDbContext db) : IUserSessions
             return null;
 
         return new FoundSession(
-            id, UserId.From(session.UserId), session.ExpiresAt, RefreshTokenFormat.Matches(secret, session.RefreshTokenHash));
+            token.SessionId, UserId.From(session.UserId), session.ExpiresAt, token.Matches(session.RefreshTokenHash));
     }
 
     // One UPDATE with the current hash in the WHERE: of two requests with the same token, only one changes a row.
     public async Task<RefreshToken?> RotateAsync(
         string currentRefreshToken, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
-        var parsed = RefreshTokenFormat.Parse(currentRefreshToken);
-        if (parsed is null)
+        var current = RefreshTokenParts.Parse(currentRefreshToken);
+        if (current is null)
             return null;
 
-        var (id, secret) = parsed.Value;
-        var currentHash = RefreshTokenFormat.Hash(secret);
-        var (newToken, newHash) = RefreshTokenFormat.Create(id);
+        var currentHash = current.SecretHash();
+        var next = RefreshTokenParts.New(current.SessionId);
+        var nextHash = next.SecretHash();
 
         var updated = await db.Sessions
-            .Where(session => session.Id == id.Value && session.RefreshTokenHash == currentHash)
+            .Where(session => session.Id == current.SessionId.Value && session.RefreshTokenHash == currentHash)
             .ExecuteUpdateAsync(
                 setters => setters
-                    .SetProperty(session => session.RefreshTokenHash, newHash)
+                    .SetProperty(session => session.RefreshTokenHash, nextHash)
                     .SetProperty(session => session.ExpiresAt, expiresAt),
                 cancellationToken);
 
-        return updated == 1 ? new RefreshToken(newToken, expiresAt) : null;
+        return updated == 1 ? new RefreshToken(next.Format(), expiresAt) : null;
     }
 
     public Task DeleteAsync(SessionId id, CancellationToken cancellationToken)
