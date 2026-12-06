@@ -146,6 +146,17 @@ public class StoryAddPassageTests
         _story.CurrentWriter.Should().BeSameAs(_ai);
     }
 
+    [Theory]
+    [InlineData(Seam.Section)]
+    [InlineData(Seam.Chapter)]
+    public void AddPassage_UnknownSeamBefore_ThrowsWhateverThePreviousSeam(Seam previousSeamAfter)
+    {
+        _story.AddPassage(_human.Id, null, [new Segment("It was late.", previousSeamAfter)]);
+
+        FluentActions.Invoking(() => _story.AddPassage(_ai.Id, (Seam)99, Text("Morning came.")))
+            .Should().ThrowExactly<ArgumentOutOfRangeException>();
+    }
+
     [Fact]
     public void AddPassage_SingleWriter_WritesEveryTurn()
     {

@@ -65,6 +65,10 @@ public sealed class Story
         DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), "This writer is not in this story.");
         DomainException.ThrowIf(CurrentWriter.Id != writerId, "It is not this writer's turn.");
 
+        // The API checks the shape of the input, so an unknown seam here is a bug, whatever the story's state.
+        if (seamBefore is { } given && !Enum.IsDefined(given))
+            throw new ArgumentOutOfRangeException(nameof(seamBefore), seamBefore, "Unknown seam.");
+
         Segment[] segmentsCopy = [.. segments];
         DomainException.ThrowIf(
             segmentsCopy.SkipLast(1).Any(s => s.SeamAfter == Seam.Chapter),
