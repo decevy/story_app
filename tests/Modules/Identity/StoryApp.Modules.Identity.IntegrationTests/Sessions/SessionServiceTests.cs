@@ -81,6 +81,19 @@ public sealed class SessionServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task LogIn_TokensAreLeftOutOfToString()
+    {
+        var (_, started) = await RegisterAndLogInAsync();
+
+        // What a log line would show, should anyone log the result.
+        var text = started.ToString();
+
+        text.Should().NotContain(started.RefreshToken.Value);
+        text.Should().NotContain(started.AccessToken.Value);
+        text.Should().Contain("ExpiresAt");
+    }
+
+    [Fact]
     public async Task LogIn_Twice_StartsTwoSessions()
     {
         var email = Unique.Email();
