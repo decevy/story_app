@@ -1,6 +1,6 @@
 using Vogen;
 
-namespace StoryApp.Modules.Stories.Domain.Ids;
+namespace StoryApp.Modules.Stories.Domain;
 
 /// <summary>
 /// The id of a user in Identity. Stories only stores it, taken from the access token,

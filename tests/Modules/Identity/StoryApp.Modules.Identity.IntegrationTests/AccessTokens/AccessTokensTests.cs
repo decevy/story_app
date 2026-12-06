@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using StoryApp.Modules.Identity.Application.AccessTokens;
-using StoryApp.Modules.Identity.Application.Ids;
+using StoryApp.Modules.Identity.Application.Accounts;
 using StoryApp.Modules.Identity.Infrastructure.AccessTokens;
 using Xunit;
 

@@ -1,6 +1,6 @@
 using Vogen;
 
-namespace StoryApp.Modules.Identity.Application.Ids;
+namespace StoryApp.Modules.Identity.Application.Accounts;
 
 /// <summary>The id of a user. Infrastructure creates it when the account is saved.</summary>
 [ValueObject<Guid>]

@@ -12,8 +12,26 @@ This repository is being **rebuilt from scratch**. Read `README.md` for the prod
 
 ## How we work
 
-- **Small steps.** Each piece of work belongs to one issue in the tracker. Branches are named `<type>/<slug>` (`feature/health-endpoint`, `bug/token-refresh`), without ticket IDs; the same goes for commits and PRs. The `work` skill links branches and PRs to the issue on the tracker side.
-- **The owner decides the design and reviews everything; Claude writes the code.** Choices are agreed before building. Leave `TODO`s for the owner only when the owner asks for them, each with a short hint.
-- **No commit without approval.** Show the change, explain the choices, and commit only after the owner agrees.
-- **Structural decisions** (service boundaries, broker choice, solution layout, state management) are recorded as an ADR in `docs/adr/NNNN-title.md`, following the template in `docs/adr/README.md`.
-- **No empty scaffolding.** Don't create folders, projects, base classes or abstractions until real code needs them.
+- **The owner decides the design and reviews every ticket.** Design is settled before building (`/grill-with-docs`, `/to-spec`, `/to-tickets`). Leave `TODO`s for the owner only when the owner asks for them, each with a short hint.
+- **Commit per ticket; push only after review.** Commit your work on the current branch when a ticket is built; the owner reviews those commits before anything is pushed or a PR is opened.
+- **Branches** are named `<type>/<slug>` (`feature/health-endpoint`, `bug/token-refresh`).
+- **ADRs** follow the domain-modeling skill's format and bar. Every ADR carries `status` frontmatter (`proposed`, `accepted`, `deprecated` or `superseded by ADR-NNNN`); a superseded ADR stays, pointing at its successor.
+- **Create folders, projects, base classes and abstractions when real code first needs them.**
+
+## Conventions
+
+Each part of the repo has its own: `src/AGENTS.md` (backend), `tests/AGENTS.md` (.NET tests), `web/AGENTS.md` (frontend). One rule holds for all .NET code: the build treats warnings as errors, and a rule that doesn't fit a part of the code is switched off for that part in `.editorconfig`, with a comment saying why.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in Linear (team Decevy, project Story App), through the Linear MCP tools. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), in Linear's `triage` label group. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

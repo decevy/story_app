@@ -1,6 +1,6 @@
 using Vogen;
 
-namespace StoryApp.Modules.Identity.Application.Ids;
+namespace StoryApp.Modules.Identity.Application.Sessions;
 
 /// <summary>The id of a session. It is also the first half of the session's refresh token.</summary>
 [ValueObject<Guid>]

@@ -1,5 +1,5 @@
 using AwesomeAssertions;
-using StoryApp.Modules.Stories.Domain.Ids;
+using StoryApp.Modules.Stories.Domain;
 using Vogen;
 using Xunit;
 

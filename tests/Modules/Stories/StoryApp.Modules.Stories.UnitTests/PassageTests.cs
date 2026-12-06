@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using StoryApp.Modules.Stories.Domain;
-using StoryApp.Modules.Stories.Domain.Ids;
 using Xunit;
 
 namespace StoryApp.Modules.Stories.UnitTests;

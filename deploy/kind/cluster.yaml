@@ -8,6 +8,8 @@ nodes:
   - role: control-plane
     # Postgres on localhost:5432 (NodePort Service in deploy/postgres/values-local.yaml).
     # Only on 127.0.0.1, so it is not reachable from the network.
+    # A NodePort, not kubectl port-forward: port-forward stops for good on the first failed
+    # connection, which happens on every closed SSL connection to Postgres.
     extraPortMappings:
       - containerPort: 30432
         hostPort: 5432
