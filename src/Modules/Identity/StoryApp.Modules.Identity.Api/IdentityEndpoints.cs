@@ -8,7 +8,6 @@ using StoryApp.Modules.Identity.Api.Accounts;
 using StoryApp.Modules.Identity.Api.Sessions;
 using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Application.Accounts;
-using StoryApp.Modules.Identity.Application.Ids;
 using StoryApp.Modules.Identity.Application.Sessions;
 
 namespace StoryApp.Modules.Identity.Api;

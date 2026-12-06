@@ -29,7 +29,7 @@ This repository is being **rebuilt from scratch**. Read `README.md` for the prod
 
 ### Ids
 
-Each concept has its own id: a `readonly partial struct` with Vogen's `[ValueObject<Guid>]` in an `Ids/` folder of the module's lowest layer. Ids the module creates get a static `New()` calling `Guid.CreateVersion7()` (Vogen's own factory makes version 4). `Validate` rejects `Guid.Empty`.
+Each concept has its own id: a `readonly partial struct` with Vogen's `[ValueObject<Guid>]`, in the module's lowest layer, next to the subject it identifies (`Sessions/SessionId.cs`). `Validate` rejects `Guid.Empty`. Ids the module creates get a static `New()` calling `Guid.CreateVersion7()` (Vogen's own factory makes version 4); where a framework dictates a plain `Guid` key, the entity sets a version 7 `Guid` itself and the id has no `New()` (ASP.NET Core Identity's `User`, from whose `Id` Identity's `UserId` is made).
 
 ### Application services
 

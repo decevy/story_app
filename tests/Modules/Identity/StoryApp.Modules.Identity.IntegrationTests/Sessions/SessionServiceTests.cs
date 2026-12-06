@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Application.Accounts;
-using StoryApp.Modules.Identity.Application.Ids;
 using StoryApp.Modules.Identity.Application.Sessions;
 using StoryApp.Modules.Identity.Infrastructure;
 using Xunit;

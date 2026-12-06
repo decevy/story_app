@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using StoryApp.Modules.Identity.Application.Ids;
+using StoryApp.Modules.Identity.Application.Accounts;
 using StoryApp.Modules.Identity.Application.Sessions;
 
 namespace StoryApp.Modules.Identity.Infrastructure.Sessions;

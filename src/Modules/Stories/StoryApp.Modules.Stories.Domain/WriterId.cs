@@ -1,6 +1,6 @@
 using Vogen;
 
-namespace StoryApp.Modules.Stories.Domain.Ids;
+namespace StoryApp.Modules.Stories.Domain;
 
 [ValueObject<Guid>]
 public readonly partial struct WriterId
