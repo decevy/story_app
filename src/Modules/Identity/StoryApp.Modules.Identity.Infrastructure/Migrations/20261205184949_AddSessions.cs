@@ -18,7 +18,7 @@ public partial class _20261205184949_AddSessions : Migration
             {
                 id = table.Column<Guid>(type: "uuid", nullable: false),
                 user_id = table.Column<Guid>(type: "uuid", nullable: false),
-                token_hash = table.Column<byte[]>(type: "bytea", nullable: false),
+                refresh_token_hash = table.Column<byte[]>(type: "bytea", nullable: false),
                 created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 expires_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
             },

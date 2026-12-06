@@ -124,10 +124,10 @@ partial class IdentityModuleDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone")
                     .HasColumnName("expires_at");
 
-                b.Property<byte[]>("TokenHash")
+                b.Property<byte[]>("RefreshTokenHash")
                     .IsRequired()
                     .HasColumnType("bytea")
-                    .HasColumnName("token_hash");
+                    .HasColumnName("refresh_token_hash");
 
                 b.Property<Guid>("UserId")
                     .HasColumnType("uuid")

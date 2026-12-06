@@ -26,6 +26,11 @@ public static class IdentityEndpoints
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
+        // Open: the access token has usually just expired when this is called. The cookie is the credential.
+        auth.MapPost("/refresh", RefreshAsync)
+            .AllowAnonymous()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
         // Protected by the host's default policy: without a valid token the answer is a 401 before this runs.
         auth.MapGet("/me", GetMeAsync)
             .ProducesProblem(StatusCodes.Status401Unauthorized);
@@ -46,8 +51,7 @@ public static class IdentityEndpoints
         return TypedResults.Created((string?)null, new RegisterResponse(result.Value, PenNameRules.Clean(request.PenName)));
     }
 
-    // The access token goes in the body, the refresh token only in its cookie.
-    private static async Task<Results<Ok<LoginResponse>, ProblemHttpResult>> LogInAsync(
+    private static async Task<Results<Ok<AccessTokenResponse>, ProblemHttpResult>> LogInAsync(
         LoginRequest request, SessionService sessions, HttpResponse response, TimeProvider time, CancellationToken cancellationToken)
     {
         var result = await sessions.LogInAsync(request.Email, request.Password, cancellationToken);
@@ -56,11 +60,34 @@ public static class IdentityEndpoints
             return result.Errors.ToProblem();
         }
 
-        var started = result.Value;
-        RefreshTokenCookie.Set(response, started.RefreshToken, started.ExpiresAt);
+        return TypedResults.Ok(Answer(result.Value, response, time));
+    }
 
-        var expiresIn = (int)(started.AccessToken.ExpiresAt - time.GetUtcNow()).TotalSeconds;
-        return TypedResults.Ok(new LoginResponse(started.AccessToken.Value, expiresIn));
+    private static async Task<Results<Ok<AccessTokenResponse>, ProblemHttpResult>> RefreshAsync(
+        HttpRequest request, HttpResponse response, SessionService sessions, TimeProvider time, CancellationToken cancellationToken)
+    {
+        var refreshToken = RefreshTokenCookie.Read(request);
+        var result = refreshToken is null
+            ? IdentityErrors.InvalidRefreshToken
+            : await sessions.RefreshAsync(refreshToken, cancellationToken);
+
+        if (result.IsError)
+        {
+            // Whatever went wrong, the cookie is of no use any more.
+            RefreshTokenCookie.Delete(response);
+            return result.Errors.ToProblem();
+        }
+
+        return TypedResults.Ok(Answer(result.Value, response, time));
+    }
+
+    // The access token goes in the body, the refresh token only in its cookie.
+    private static AccessTokenResponse Answer(SessionTokens tokens, HttpResponse response, TimeProvider time)
+    {
+        RefreshTokenCookie.Set(response, tokens.RefreshToken);
+
+        var expiresIn = (int)(tokens.AccessToken.ExpiresAt - time.GetUtcNow()).TotalSeconds;
+        return new AccessTokenResponse(tokens.AccessToken.Value, expiresIn);
     }
 
     private static async Task<Results<Ok<MeResponse>, ProblemHttpResult>> GetMeAsync(
