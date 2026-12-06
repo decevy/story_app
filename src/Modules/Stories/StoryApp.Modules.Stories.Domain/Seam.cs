@@ -9,6 +9,7 @@ public enum Seam
     Inline = 0,
     Paragraph = 1,
     Section = 2,
-    MajorSection = 3,
-    Chapter = 4,
+
+    /// <summary>Starts a new chapter. Only between passages: after a passage's last segment, or before a passage.</summary>
+    Chapter = 3,
 }

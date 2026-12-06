@@ -100,6 +100,53 @@ public class StoryAddPassageTests
     }
 
     [Fact]
+    public void AddPassage_ChapterSeamAfterLastSegment_IsAccepted()
+    {
+        _story.AddPassage(_human.Id, null, [new Segment("It was late.", Seam.Inline), new Segment("The end.", Seam.Chapter)]);
+
+        _story.Passages[^1].SeamAfter.Should().Be(Seam.Chapter);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void AddPassage_ChapterSeamInsidePassage_ThrowsAndAddsNothing(int chapterAt)
+    {
+        Segment[] segments = [new("It was late.", Seam.Inline), new("Too late.", Seam.Inline), new("Morning came.", Seam.Inline)];
+        segments[chapterAt] = new Segment(segments[chapterAt].Text, Seam.Chapter);
+
+        FluentActions.Invoking(() => _story.AddPassage(_human.Id, null, segments))
+            .Should().ThrowExactly<DomainException>();
+
+        _story.Passages.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(Seam.Chapter)]
+    public void AddPassage_PreviousPassageEndsChapter_OpensNewChapter(Seam? seamBefore)
+    {
+        _story.AddPassage(_human.Id, null, [new Segment("The end.", Seam.Chapter)]);
+
+        _story.AddPassage(_ai.Id, seamBefore, Text("Morning came.")).SeamBefore.Should().Be(Seam.Chapter);
+    }
+
+    [Theory]
+    [InlineData(Seam.Inline)]
+    [InlineData(Seam.Paragraph)]
+    [InlineData(Seam.Section)]
+    public void AddPassage_OverridesChapterEndingOfPreviousPassage_ThrowsAndAddsNothing(Seam seamBefore)
+    {
+        _story.AddPassage(_human.Id, null, [new Segment("The end.", Seam.Chapter)]);
+
+        FluentActions.Invoking(() => _story.AddPassage(_ai.Id, seamBefore, Text("Morning came.")))
+            .Should().ThrowExactly<DomainException>();
+
+        _story.Passages.Should().ContainSingle();
+        _story.CurrentWriter.Should().BeSameAs(_ai);
+    }
+
+    [Fact]
     public void AddPassage_SingleWriter_WritesEveryTurn()
     {
         var solo = Story.Create("Diary", [_human]);
