@@ -2,8 +2,8 @@ using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
-using StoryApp.Modules.Identity.Infrastructure.Accounts;
 using StoryApp.Modules.Identity.Infrastructure;
+using StoryApp.Modules.Identity.Infrastructure.Accounts;
 using Xunit;
 
 namespace StoryApp.Modules.Identity.IntegrationTests;

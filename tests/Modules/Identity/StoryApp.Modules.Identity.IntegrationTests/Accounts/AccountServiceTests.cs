@@ -1,8 +1,8 @@
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using StoryApp.Modules.Identity.Application.Accounts;
 using StoryApp.Modules.Identity.Application;
+using StoryApp.Modules.Identity.Application.Accounts;
 using StoryApp.Modules.Identity.Infrastructure;
 using Xunit;
 

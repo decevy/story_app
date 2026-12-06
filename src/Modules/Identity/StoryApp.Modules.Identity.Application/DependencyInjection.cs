@@ -1,5 +1,5 @@
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using StoryApp.Modules.Identity.Application.Accounts;
 using StoryApp.Modules.Identity.Application.Sessions;
 

@@ -2,9 +2,9 @@ using ErrorOr;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Application.Accounts;
 using StoryApp.Modules.Identity.Application.Ids;
-using StoryApp.Modules.Identity.Application;
 
 namespace StoryApp.Modules.Identity.Infrastructure.Accounts;
 
