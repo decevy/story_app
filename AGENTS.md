@@ -17,3 +17,17 @@ This repository is being **rebuilt from scratch**. Read `README.md` for the prod
 - **No commit without approval.** Show the change, explain the choices, and commit only after the owner agrees.
 - **Structural decisions** (service boundaries, broker choice, solution layout, state management) are recorded as an ADR in `docs/adr/NNNN-title.md`, following the template in `docs/adr/README.md`.
 - **No empty scaffolding.** Don't create folders, projects, base classes or abstractions until real code needs them.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in Linear (team Decevy, project Story App), through the Linear MCP tools. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), in Linear's `triage` label group. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
