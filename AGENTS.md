@@ -13,7 +13,7 @@ This repository is being **rebuilt from scratch**. Read `README.md` for the prod
 ## How we work
 
 - **The owner decides the design and reviews every ticket.** Design is settled before building (`/grill-with-docs`, `/to-spec`, `/to-tickets`). Leave `TODO`s for the owner only when the owner asks for them, each with a short hint.
-- **Commit per ticket; push only after review.** Commit your work on the current branch when a ticket is built; the owner reviews those commits before anything is pushed or a PR is opened.
+- **The owner commits.** When a ticket is built, leave the changes uncommitted in the working tree and propose a commit message; the owner reviews, polishes and commits them, and decides when to push or open a PR. This holds for skills that commit by themselves too.
 - **Branches** are named `<type>/<slug>` (`feature/health-endpoint`, `bug/token-refresh`).
 - **ADRs** follow the domain-modeling skill's format and bar. Every ADR carries `status` frontmatter (`proposed`, `accepted`, `deprecated` or `superseded by ADR-NNNN`); a superseded ADR stays, pointing at its successor.
 - **Create folders, projects, base classes and abstractions when real code first needs them.**
