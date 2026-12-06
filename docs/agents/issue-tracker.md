@@ -11,7 +11,7 @@ Issues and specs for this repo live in Linear: team **Decevy**, project **Story 
 - **Blocking**: Linear's native relation. `save_issue` with `blockedBy: ["<id>", …]` on the blocked issue. An issue is unblocked when every blocker is Done or Canceled.
 - **Comment on an issue**: `save_comment` with `issueId` and `body`.
 - **Apply / remove labels**: `save_issue` with `addLabels` / `removeLabels`. Never pass `labels`: it replaces the whole set.
-- **Status**: set **In Progress** and assignee `me` when work starts, **In Review** when a PR is open, **Done** when the work is finished. A rejected issue goes to **Canceled**.
+- **Status**: set **In Progress** and assignee `me` when work starts, **In Review** once the work is built and waits for the owner's review (committed or not, with or without a PR), **Done** once it is merged to `main`. A rejected issue goes to **Canceled**.
 - **Close**: comment the outcome, then set the status to Done (or Canceled).
 
 Team Decevy is shared with other projects: always scope queries to project Story App.
