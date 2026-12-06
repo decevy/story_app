@@ -2,6 +2,8 @@
 
 What the previous version in `legacy/` (tag `v0-legacy`) contains, and what we do with each part before rebuilding.
 
+> A snapshot from the start of the rebuild. Where it disagrees with `GLOSSARY.md`, the ADRs or the code, those win.
+
 Each part gets one decision:
 
 - **Keep**: the idea comes back. It is rebuilt in the new structure, not copied.
@@ -20,7 +22,7 @@ Paths are relative to `legacy/`: `StoryApp/` is the .NET backend, `storyapp-ng/`
 | Private stories (`IsPrivate`) | `Entities/Story.cs`, `Dtos/StoryDto.cs` | Reassess | A visibility flag fits a shared-story app, but who may read a story is not decided yet. |
 | Passage | `Entities/Passage.cs`, `Dtos/PassageDto.cs`, `models/story.ts` | Keep | One writer's turn in the story, ordered, with a seam before it; this is what round-robin writing produces. |
 | PassageSegment | `Entities/PassageSegment.cs`, `Dtos/PassageSegmentDto.cs`, `models/story.ts` | Keep | Ordered text fragments with a seam after each one let a single turn carry paragraph and section breaks. |
-| Seam (Inline, Paragraph, Section, MajorSection, Chapter) | `Entities/Seam.cs`, `models/story.ts` | Keep | The seam is what makes the result read like a book instead of a chat log. |
+| Seam (Inline, Paragraph, Section, MajorSection, Chapter) | `Entities/Seam.cs`, `models/story.ts` | Keep, without MajorSection | The seam is what makes the result read like a book instead of a chat log. MajorSection is dropped: Section covers every scene break, since chapters can be short. |
 | Naming: Passage/Segment vs Beat/Pulse | — | Keep | Decided: Passage and Segment stay; Beat/Pulse is dropped. Both names came up in design talks, but only Passage/Segment exists in the code and reads naturally. |
 | Passage edited/deleted events | `Dtos/PassageEditedDto.cs`, `Dtos/PassageDeletedDto.cs` | Drop | A turn is final once written; editing or removing it after the next writer has continued would change the story under them. |
 | Writer (story membership) | `Entities/Writer.cs`, `Dtos/WriterDto.cs`, `models/story.ts` | Keep | A story needs to know who takes part, in which order, including the AI writer; the shape changes because turn order is new. |
@@ -138,7 +140,7 @@ Frontend paths are relative to `storyapp-ng/`.
 
 | Part | Path | Decision | Explanation |
 |---|---|---|---|
-| ESLint boundaries (`app → features → shared → core`, features never import each other, `src/testing` only from specs) | `eslint.config.js` | Keep | The frontend counterpart of the backend architecture tests: the linter guards the boundaries. |
+| ESLint boundaries (`app → features → shared → core`, features never import each other, `src/testing` only from specs) | `eslint.config.js` | Keep | The linter guards the frontend's boundaries. The backend's module and layer boundaries still need architecture tests of their own. |
 | ESLint base config and `simple-import-sort` | `eslint.config.js` | Keep | One import order and the Angular lint rules, so reviews are about content. |
 | Prettier (width 100, single quotes, Tailwind class sorting, Angular HTML parser) and `.editorconfig` | `.prettierrc`, `.editorconfig` | Keep | No more discussion about formatting. |
 | Vitest with Testing Library and jsdom (`ng test`, coverage in CI) | `package.json`, `tsconfig.spec.json` | Keep | Angular's default runner; Testing Library keeps specs about what the user sees. |

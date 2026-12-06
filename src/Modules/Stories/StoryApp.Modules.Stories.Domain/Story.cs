@@ -27,6 +27,9 @@ public sealed class Story
     /// <summary>The writer whose turn it is: round-robin over <see cref="Writers"/>, one passage per turn.</summary>
     public Writer CurrentWriter => Writers[_passages.Count % Writers.Count];
 
+    /// <summary>How the text continues after the last passage; <see langword="null"/> while the story has none.</summary>
+    private Seam? SeamAfterLastPassage => _passages.Count == 0 ? null : _passages[^1].SeamAfter;
+
     /// <summary>Starts a story. The order of <paramref name="writers"/> is the turn order.</summary>
     /// <exception cref="DomainException">No human writer, more than one AI writer, or a user twice.</exception>
     public static Story Create(string title, IEnumerable<Writer> writers)
@@ -50,19 +53,36 @@ public sealed class Story
     /// <remarks>
     /// <paramref name="seamBefore"/> is how this passage joins the one before. <see langword="null"/> takes over the seam
     /// after the last segment of the previous passage; a value overrides it. The first passage always starts with
-    /// <see cref="Seam.Chapter"/>, whatever is passed.
+    /// <see cref="Seam.Chapter"/>, whatever is passed. A previous passage that ends with <see cref="Seam.Chapter"/> has
+    /// ended its chapter, so this passage opens the next one and cannot override that.
     /// </remarks>
-    /// <exception cref="DomainException">The writer is not a member, or it is not their turn.</exception>
+    /// <exception cref="DomainException">
+    /// The writer is not in this story, it is not their turn, a segment other than the last ends with
+    /// <see cref="Seam.Chapter"/>, or <paramref name="seamBefore"/> overrides a chapter ending.
+    /// </exception>
     public Passage AddPassage(WriterId writerId, Seam? seamBefore, IEnumerable<Segment> segments)
     {
-        DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), "This writer is not a member of the story.");
+        DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), "This writer is not in this story.");
         DomainException.ThrowIf(CurrentWriter.Id != writerId, "It is not this writer's turn.");
 
-        var seam = _passages.Count == 0
-            ? Seam.Chapter
-            : seamBefore ?? _passages[^1].SeamAfter;
+        // The API checks the shape of the input, so an unknown seam here is a bug, whatever the story's state.
+        if (seamBefore is { } given && !Enum.IsDefined(given))
+            throw new ArgumentOutOfRangeException(nameof(seamBefore), seamBefore, "Unknown seam.");
 
-        var passage = Passage.Create(_passages.Count + 1, writerId, seam, segments);
+        Segment[] segmentsCopy = [.. segments];
+        DomainException.ThrowIf(
+            segmentsCopy.SkipLast(1).Any(s => s.SeamAfter == Seam.Chapter),
+            "A chapter can only start between passages, not inside one.");
+
+        DomainException.ThrowIf(
+            SeamAfterLastPassage == Seam.Chapter && seamBefore is not null and not Seam.Chapter,
+            "The previous passage ended the chapter, so this passage must open a new one.");
+
+        var seam = SeamAfterLastPassage is { } seamAfterLast
+            ? seamBefore ?? seamAfterLast
+            : Seam.Chapter;
+
+        var passage = Passage.Create(_passages.Count + 1, writerId, seam, segmentsCopy);
         _passages.Add(passage);
         return passage;
     }

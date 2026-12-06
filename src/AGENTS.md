@@ -4,9 +4,9 @@ Conventions for the .NET code under `src/`. Tests have their own in `tests/AGENT
 
 ## Structure
 
-- **Layers per module:** Domain (plain C#, references nothing) ← Application ← Infrastructure; Api uses Application. Api never references Infrastructure: only hosts reference both.
+- **Layers per module:** Domain (plain C#, references nothing but Vogen) ← Application ← Infrastructure; Api uses Application. Api never references Infrastructure: only hosts reference both.
 - **Other modules see only the public projects.** `PublicApi` holds interfaces and DTOs for synchronous questions and references nothing; `IntegrationEvents` holds event records and references `Common.Application`. The module's Application project implements its PublicApi and publishes its IntegrationEvents.
-- **`StoryApp.Common.<Layer>`** holds technical building blocks for several modules: no domain concepts, no module references, the same layer rule (a Domain project references at most `Common.Domain`). Code one module uses stays in that module; implementations with heavy dependencies (a broker client) stay out of Common.
+- **`StoryApp.Common.<Layer>`** holds technical building blocks for several modules: no domain concepts, no module references, the same layer rule (a Domain project references at most Vogen and `Common.Domain`). Code one module uses stays in that module; implementations with heavy dependencies (a broker client) stay out of Common.
 - **Registration:** each layer project with services has a static `DependencyInjection` class with `Add<Module><Layer>()` on `IServiceCollection` (taking `IConfiguration` only when it reads configuration); an Api project maps its endpoints with `Map<Module>Endpoints()`. The host calls them in `Program.cs`. A layer references another layer only for its own code, never just to register it.
 
 ## Ids
@@ -34,6 +34,7 @@ Each concept has its own id: a `readonly partial struct` with Vogen's `[ValueObj
 | Broken domain rule | `DomainException.ThrowIf(...)` in the domain | **422** |
 | Anything else, including `ArgumentException` from below the API | whatever is thrown | **500**, with only a trace id |
 
+- In a domain method, check the shape of the input (`ArgumentException`) before any domain rule, so the same bad input always gets the same answer.
 - A library exception that stands for an expected outcome (a unique violation when two registrations race) is caught in Infrastructure and returned as an `Error`.
 - Each module defines its errors in one place, with a stable code `<module>.<snake_case>` (`identity.email_in_use`) and an English description. Codes are a contract with the frontend: never rename them.
 
