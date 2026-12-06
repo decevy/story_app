@@ -1,0 +1,45 @@
+# Backend conventions
+
+Conventions for the .NET code under `src/`. Tests have their own in `tests/AGENTS.md`.
+
+## Structure
+
+- **Layers per module:** Domain (plain C#, references nothing) ← Application ← Infrastructure; Api uses Application. Api never references Infrastructure: only hosts reference both.
+- **Other modules see only the public projects.** `PublicApi` holds interfaces and DTOs for synchronous questions and references nothing; `IntegrationEvents` holds event records and references `Common.Application`. The module's Application project implements its PublicApi and publishes its IntegrationEvents.
+- **`StoryApp.Common.<Layer>`** holds technical building blocks for several modules: no domain concepts, no module references, the same layer rule (a Domain project references at most `Common.Domain`). Code one module uses stays in that module; implementations with heavy dependencies (a broker client) stay out of Common.
+- **Registration:** each layer project with services has a static `DependencyInjection` class with `Add<Module><Layer>()` on `IServiceCollection` (taking `IConfiguration` only when it reads configuration); an Api project maps its endpoints with `Map<Module>Endpoints()`. The host calls them in `Program.cs`. A layer references another layer only for its own code, never just to register it.
+
+## Ids
+
+Each concept has its own id: a `readonly partial struct` with Vogen's `[ValueObject<Guid>]`, in the module's lowest layer, next to the subject it identifies (`Sessions/SessionId.cs`). `Validate` rejects `Guid.Empty`. Ids the module creates get a static `New()` calling `Guid.CreateVersion7()` (Vogen's own factory makes version 4); where a framework dictates a plain `Guid` key, the entity sets a version 7 `Guid` itself and the id has no `New()` (ASP.NET Core Identity's `User`, from whose `Id` Identity's `UserId` is made).
+
+## Application services
+
+- Use cases are `<Verb>Async` methods on concrete `<Subject>Service` classes, one per responsibility, registered without an interface. Split a service that keeps growing or holds unrelated use cases.
+- Input is plain parameters with the `CancellationToken` last. Bundle values into a named type only when they mean one thing together and recur (`Credentials`).
+- Endpoints call services directly: no mediator, no command or handler types.
+
+## Data
+
+- **Writes** go through a repository per aggregate, **reads** through a query interface per module returning DTOs shaped for one use. Both are defined in Application and implemented in Infrastructure, so Application has no EF Core.
+- **Mapping** uses the Fluent API in Infrastructure (`OnModelCreating` or configuration classes), with no mapping attributes. Every `DbContext` calls `UseSnakeCaseNamingConvention()`; names a framework sets itself (ASP.NET Core Identity's tables) are renamed in the mapping to match. Migration history lives in `<schema>.__ef_migrations_history`.
+- **Migrations** are created with `dotnet ef` (commands in the README). In Development the host applies every module's migrations at startup; outside Development it never migrates.
+
+## Errors
+
+| Kind | Raised as | Answer |
+|---|---|---|
+| Malformed request | the API's validation | **400** before any service runs |
+| Expected outcome (email in use, not found, not allowed) | `ErrorOr<T>` with an `Error` from Application or Infrastructure | by `ErrorType`: Validation 400, NotFound 404, Conflict 409, Forbidden 403 |
+| Broken domain rule | `DomainException.ThrowIf(...)` in the domain | **422** |
+| Anything else, including `ArgumentException` from below the API | whatever is thrown | **500**, with only a trace id |
+
+- A library exception that stands for an expected outcome (a unique violation when two registrations race) is caught in Infrastructure and returned as an `Error`.
+- Each module defines its errors in one place, with a stable code `<module>.<snake_case>` (`identity.email_in_use`) and an English description. Codes are a contract with the frontend: never rename them.
+
+## Endpoints
+
+- Endpoints of one subject share a static class (`IdentityEndpoints`) with a `private static` handler per endpoint, under a `MapGroup` per route prefix.
+- A handler calls one service method and returns typed results listing its answers (`Results<Created<RegisterResponse>, ProblemHttpResult>`): an `Error` through `ToProblem()` from `Common.Api`, a value through `TypedResults`.
+- Request and response types are records named after the endpoint (`RegisterRequest`), validated with attributes. `AddValidation()` goes in the module's `Add<Module>Api()`, because its source generator only sees that project.
+- Declare error statuses as metadata (`ProducesValidationProblem()`, `ProducesProblem(409)`) so OpenAPI knows them.
