@@ -1,11 +1,11 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace StoryApp.Modules.Identity.Application.Accounts;
+namespace StoryApp.Modules.Identity.Application.Users;
 
 /// <summary>
 /// The rules of a pen name, and the pen name as it is stored. The rules are checked on the cleaned name,
-/// so the API accepts what <see cref="AccountService"/> would clean up.
+/// so the API accepts what <see cref="UserService"/> would clean up.
 /// </summary>
 public static partial class PenNameRules
 {

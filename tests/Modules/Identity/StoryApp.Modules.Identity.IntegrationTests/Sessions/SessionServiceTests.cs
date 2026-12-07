@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using StoryApp.Modules.Identity.Application;
-using StoryApp.Modules.Identity.Application.Accounts;
 using StoryApp.Modules.Identity.Application.Sessions;
+using StoryApp.Modules.Identity.Application.Users;
 using StoryApp.Modules.Identity.Infrastructure;
 using Xunit;
 
@@ -24,20 +24,20 @@ public sealed class SessionServiceTests : IAsyncDisposable
         _scope = factory.Services.CreateAsyncScope();
         _checkScope = factory.Services.CreateAsyncScope();
 
-        AccountService = _scope.ServiceProvider.GetRequiredService<AccountService>();
+        UserService = _scope.ServiceProvider.GetRequiredService<UserService>();
         SessionService = _scope.ServiceProvider.GetRequiredService<SessionService>();
 
         Db = _checkScope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
         Db.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
     }
 
-    /// <summary>For creating the accounts to log in with.</summary>
-    private AccountService AccountService { get; }
+    /// <summary>For creating the users to log in with.</summary>
+    private UserService UserService { get; }
 
     /// <summary>The code under test, in its own scope, as one request would have it.</summary>
     private SessionService SessionService { get; }
 
-    /// <summary>For checking what was saved; see <see cref="Accounts.AccountServiceTests"/>.</summary>
+    /// <summary>For checking what was saved; see <see cref="Users.UserServiceTests"/>.</summary>
     private IdentityModuleDbContext Db { get; }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -46,7 +46,7 @@ public sealed class SessionServiceTests : IAsyncDisposable
     public async Task LogIn_WithCorrectPassword_SavesSessionWithHashOfSecret()
     {
         var email = Unique.Email();
-        var userId = (await AccountService.RegisterAsync(email, "Eline van der Wardt", Password, Ct)).Value;
+        var userId = (await UserService.RegisterAsync(email, "Eline van der Wardt", Password, Ct)).Value;
         var before = DateTimeOffset.UtcNow;
 
         var started = (await SessionService.LogInAsync(email, Password, Ct)).Value;
@@ -71,7 +71,7 @@ public sealed class SessionServiceTests : IAsyncDisposable
     public async Task LogIn_WithCorrectPassword_ReturnsAccessTokenForTheUser()
     {
         var email = Unique.Email();
-        var userId = (await AccountService.RegisterAsync(email, "C.A. Ashvale", Password, Ct)).Value;
+        var userId = (await UserService.RegisterAsync(email, "C.A. Ashvale", Password, Ct)).Value;
 
         var started = (await SessionService.LogInAsync(email, Password, Ct)).Value;
 
@@ -96,7 +96,7 @@ public sealed class SessionServiceTests : IAsyncDisposable
     public async Task LogIn_Twice_StartsTwoSessions()
     {
         var email = Unique.Email();
-        await AccountService.RegisterAsync(email, "J.R. Holloway", Password, Ct);
+        await UserService.RegisterAsync(email, "J.R. Holloway", Password, Ct);
 
         var first = (await SessionService.LogInAsync(email, Password, Ct)).Value;
         var second = (await SessionService.LogInAsync(email, Password, Ct)).Value;
@@ -109,7 +109,7 @@ public sealed class SessionServiceTests : IAsyncDisposable
     public async Task LogIn_WithWrongPassword_ReturnsInvalidCredentials()
     {
         var email = Unique.Email();
-        await AccountService.RegisterAsync(email, "Sophie Lindqvist", Password, Ct);
+        await UserService.RegisterAsync(email, "Sophie Lindqvist", Password, Ct);
 
         var result = await SessionService.LogInAsync(email, "wrong password", Ct);
 
@@ -128,14 +128,14 @@ public sealed class SessionServiceTests : IAsyncDisposable
     public async Task LogIn_AfterFiveWrongPasswords_ReturnsLockedOutEvenWithCorrectPassword()
     {
         var email = Unique.Email();
-        await AccountService.RegisterAsync(email, "Henrik Solberg", Password, Ct);
+        await UserService.RegisterAsync(email, "Henrik Solberg", Password, Ct);
 
         for (var attempt = 1; attempt < 5; attempt++)
         {
             (await SessionService.LogInAsync(email, "wrong password", Ct)).Errors.Should().Equal(IdentityErrors.InvalidCredentials);
         }
 
-        // The fifth failure locks the account (Identity's default).
+        // The fifth failure locks the user out (Identity's default).
         (await SessionService.LogInAsync(email, "wrong password", Ct)).Errors.Should().Equal(IdentityErrors.LockedOut);
         (await SessionService.LogInAsync(email, Password, Ct)).Errors.Should().Equal(IdentityErrors.LockedOut);
     }
@@ -236,7 +236,7 @@ public sealed class SessionServiceTests : IAsyncDisposable
     public async Task LogOut_LeavesOtherSessionsOfTheUserAlone()
     {
         var email = Unique.Email();
-        await AccountService.RegisterAsync(email, "Mara Okonkwo", Password, Ct);
+        await UserService.RegisterAsync(email, "Mara Okonkwo", Password, Ct);
         var phone = (await SessionService.LogInAsync(email, Password, Ct)).Value;
         var laptop = (await SessionService.LogInAsync(email, Password, Ct)).Value;
 
@@ -258,7 +258,7 @@ public sealed class SessionServiceTests : IAsyncDisposable
     private async Task<(UserId UserId, SessionTokens Tokens)> RegisterAndLogInAsync()
     {
         var email = Unique.Email();
-        var userId = (await AccountService.RegisterAsync(email, "Sophie Lindqvist", Password, Ct)).Value;
+        var userId = (await UserService.RegisterAsync(email, "Sophie Lindqvist", Password, Ct)).Value;
         return (userId, (await SessionService.LogInAsync(email, Password, Ct)).Value);
     }
 

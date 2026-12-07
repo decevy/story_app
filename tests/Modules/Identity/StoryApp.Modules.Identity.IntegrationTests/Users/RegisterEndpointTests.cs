@@ -3,7 +3,7 @@ using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Xunit;
 
-namespace StoryApp.Modules.Identity.IntegrationTests.Accounts;
+namespace StoryApp.Modules.Identity.IntegrationTests.Users;
 
 public sealed class RegisterEndpointTests(TestAppFactory factory)
 {

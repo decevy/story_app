@@ -2,32 +2,32 @@ using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using StoryApp.Modules.Identity.Application;
-using StoryApp.Modules.Identity.Application.Accounts;
+using StoryApp.Modules.Identity.Application.Users;
 using StoryApp.Modules.Identity.Infrastructure;
 using Xunit;
 
-namespace StoryApp.Modules.Identity.IntegrationTests.Accounts;
+namespace StoryApp.Modules.Identity.IntegrationTests.Users;
 
-public sealed class AccountServiceTests : IAsyncDisposable
+public sealed class UserServiceTests : IAsyncDisposable
 {
     private const string Password = "correct horse battery";
 
     private readonly AsyncServiceScope _scope;
     private readonly AsyncServiceScope _checkScope;
 
-    public AccountServiceTests(TestAppFactory factory)
+    public UserServiceTests(TestAppFactory factory)
     {
         _scope = factory.Services.CreateAsyncScope();
         _checkScope = factory.Services.CreateAsyncScope();
 
-        AccountService = _scope.ServiceProvider.GetRequiredService<AccountService>();
+        UserService = _scope.ServiceProvider.GetRequiredService<UserService>();
 
         Db = _checkScope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
         Db.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
     }
 
     /// <summary>The code under test, in its own scope, as one request would have it.</summary>
-    private AccountService AccountService { get; }
+    private UserService UserService { get; }
 
     /// <summary>
     /// For checking what was saved: its own DbContext without tracking, so a query always reads the database,
@@ -36,11 +36,11 @@ public sealed class AccountServiceTests : IAsyncDisposable
     private IdentityModuleDbContext Db { get; }
 
     [Fact]
-    public async Task Register_WithNewEmail_SavesTheAccount()
+    public async Task Register_WithNewEmail_SavesTheUser()
     {
         var email = Unique.Email();
 
-        var id = (await AccountService.RegisterAsync(email, "Eline van der Wardt", Password, TestContext.Current.CancellationToken)).Value;
+        var id = (await UserService.RegisterAsync(email, "Eline van der Wardt", Password, TestContext.Current.CancellationToken)).Value;
 
         var user = await Db.Users.SingleAsync(u => u.Id == id.Value, TestContext.Current.CancellationToken);
         user.Email.Should().Be(email);
@@ -53,20 +53,20 @@ public sealed class AccountServiceTests : IAsyncDisposable
     public async Task Register_WithEmailAlreadyInUse_ReturnsEmailInUse()
     {
         var email = Unique.Email();
-        await AccountService.RegisterAsync(email, "J.R. Holloway", Password, TestContext.Current.CancellationToken);
+        await UserService.RegisterAsync(email, "J.R. Holloway", Password, TestContext.Current.CancellationToken);
 
         // Email addresses are compared case-insensitively.
-        var again = await AccountService.RegisterAsync(
+        var again = await UserService.RegisterAsync(
             email.ToUpperInvariant(), "C.A. Ashvale", Password, TestContext.Current.CancellationToken);
 
         again.Errors.Should().Equal(IdentityErrors.EmailInUse);
     }
 
     [Fact]
-    public async Task Register_WithPenNameInUse_SavesBothAccounts()
+    public async Task Register_WithPenNameInUse_SavesBothUsers()
     {
-        var first = (await AccountService.RegisterAsync(Unique.Email(), "Sophie Lindqvist", Password, TestContext.Current.CancellationToken)).Value;
-        var second = (await AccountService.RegisterAsync(Unique.Email(), "Sophie Lindqvist", Password, TestContext.Current.CancellationToken)).Value;
+        var first = (await UserService.RegisterAsync(Unique.Email(), "Sophie Lindqvist", Password, TestContext.Current.CancellationToken)).Value;
+        var second = (await UserService.RegisterAsync(Unique.Email(), "Sophie Lindqvist", Password, TestContext.Current.CancellationToken)).Value;
 
         second.Should().NotBe(first);
     }
@@ -77,7 +77,7 @@ public sealed class AccountServiceTests : IAsyncDisposable
     [InlineData("Éline", "Éline")] // "É" as E + combining accent becomes the single character É.
     public async Task Register_WithUntidyPenName_SavesItCleanedUp(string typed, string saved)
     {
-        var id = (await AccountService.RegisterAsync(Unique.Email(), typed, Password, TestContext.Current.CancellationToken)).Value;
+        var id = (await UserService.RegisterAsync(Unique.Email(), typed, Password, TestContext.Current.CancellationToken)).Value;
 
         var user = await Db.Users.SingleAsync(u => u.Id == id.Value, TestContext.Current.CancellationToken);
         user.PenName.Should().Be(saved);

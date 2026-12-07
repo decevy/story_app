@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using StoryApp.Common.Api;
-using StoryApp.Modules.Identity.Api.Accounts;
 using StoryApp.Modules.Identity.Api.Sessions;
+using StoryApp.Modules.Identity.Api.Users;
 using StoryApp.Modules.Identity.Application;
-using StoryApp.Modules.Identity.Application.Accounts;
 using StoryApp.Modules.Identity.Application.Sessions;
+using StoryApp.Modules.Identity.Application.Users;
 
 namespace StoryApp.Modules.Identity.Api;
 
@@ -47,9 +47,9 @@ public static class IdentityEndpoints
 
     // No Location header yet: there is no endpoint to fetch a user.
     private static async Task<Results<Created<RegisterResponse>, ProblemHttpResult>> RegisterAsync(
-        RegisterRequest request, AccountService accounts, CancellationToken cancellationToken)
+        RegisterRequest request, UserService users, CancellationToken cancellationToken)
     {
-        var result = await accounts.RegisterAsync(request.Email, request.PenName, request.Password, cancellationToken);
+        var result = await users.RegisterAsync(request.Email, request.PenName, request.Password, cancellationToken);
         if (result.IsError)
         {
             return result.Errors.ToProblem();
@@ -109,15 +109,15 @@ public static class IdentityEndpoints
     }
 
     private static async Task<Results<Ok<MeResponse>, ProblemHttpResult>> GetMeAsync(
-        ClaimsPrincipal user, AccountService accounts, CancellationToken cancellationToken)
+        ClaimsPrincipal user, UserService users, CancellationToken cancellationToken)
     {
-        // A valid token always has a "sub"; anything else is treated like an account that no longer exists.
+        // A valid token always has a "sub"; anything else is treated like a user that no longer exists.
         if (!Guid.TryParse(user.FindFirstValue("sub"), out var id) || id == Guid.Empty)
         {
             return new[] { IdentityErrors.UnknownUser }.ToProblem();
         }
 
-        var result = await accounts.GetAsync(UserId.From(id), cancellationToken);
+        var result = await users.GetAsync(UserId.From(id), cancellationToken);
         if (result.IsError)
         {
             return result.Errors.ToProblem();

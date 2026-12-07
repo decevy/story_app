@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using StoryApp.Modules.Identity.Infrastructure;
-using StoryApp.Modules.Identity.Infrastructure.Accounts;
+using StoryApp.Modules.Identity.Infrastructure.Users;
 using Xunit;
 
 namespace StoryApp.Modules.Identity.IntegrationTests;
@@ -46,7 +46,7 @@ public sealed class IdentityDatabaseTests : IAsyncDisposable
 
     private async Task AddUserDirectlyAsync(string email)
     {
-        Db.Users.Add(new User
+        Db.Users.Add(new StoredUser
         {
             UserName = email,
             NormalizedUserName = email.ToUpperInvariant(),
