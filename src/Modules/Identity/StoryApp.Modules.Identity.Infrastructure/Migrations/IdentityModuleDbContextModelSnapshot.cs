@@ -142,7 +142,7 @@ partial class IdentityModuleDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("sessions", "identity");
             });
 
-        modelBuilder.Entity("StoryApp.Modules.Identity.Infrastructure.User", b =>
+        modelBuilder.Entity("StoryApp.Modules.Identity.Infrastructure.Users.StoredUser", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -232,7 +232,7 @@ partial class IdentityModuleDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
             {
-                b.HasOne("StoryApp.Modules.Identity.Infrastructure.User", null)
+                b.HasOne("StoryApp.Modules.Identity.Infrastructure.Users.StoredUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -242,7 +242,7 @@ partial class IdentityModuleDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
             {
-                b.HasOne("StoryApp.Modules.Identity.Infrastructure.User", null)
+                b.HasOne("StoryApp.Modules.Identity.Infrastructure.Users.StoredUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -252,7 +252,7 @@ partial class IdentityModuleDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
             {
-                b.HasOne("StoryApp.Modules.Identity.Infrastructure.User", null)
+                b.HasOne("StoryApp.Modules.Identity.Infrastructure.Users.StoredUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -262,7 +262,7 @@ partial class IdentityModuleDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("StoryApp.Modules.Identity.Infrastructure.Session", b =>
             {
-                b.HasOne("StoryApp.Modules.Identity.Infrastructure.User", null)
+                b.HasOne("StoryApp.Modules.Identity.Infrastructure.Users.StoredUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)

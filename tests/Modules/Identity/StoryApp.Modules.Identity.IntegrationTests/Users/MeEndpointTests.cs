@@ -10,7 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using StoryApp.Modules.Identity.Infrastructure.AccessTokens;
 using Xunit;
 
-namespace StoryApp.Modules.Identity.IntegrationTests.Accounts;
+namespace StoryApp.Modules.Identity.IntegrationTests.Users;
 
 /// <summary>The protected endpoint, and with it the host's token check.</summary>
 public sealed class MeEndpointTests(TestAppFactory factory)
@@ -24,7 +24,7 @@ public sealed class MeEndpointTests(TestAppFactory factory)
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task Me_WithTokenFromLogin_Returns200WithOwnAccount()
+    public async Task Me_WithTokenFromLogin_Returns200WithOwnUser()
     {
         var email = Unique.Email();
         var token = await RegisterAndLogInAsync(email, "Eline van der Wardt");
@@ -69,7 +69,7 @@ public sealed class MeEndpointTests(TestAppFactory factory)
     }
 
     [Fact]
-    public async Task Me_WithValidTokenForUnknownAccount_Returns401WithCode()
+    public async Task Me_WithValidTokenForUnknownUser_Returns401WithCode()
     {
         var token = CreateToken(Guid.CreateVersion7(), SigningKey(), DateTimeOffset.UtcNow.AddMinutes(15));
 

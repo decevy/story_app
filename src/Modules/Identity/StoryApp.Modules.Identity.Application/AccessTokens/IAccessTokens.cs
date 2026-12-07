@@ -1,4 +1,4 @@
-using StoryApp.Modules.Identity.Application.Accounts;
+using StoryApp.Modules.Identity.Application.Users;
 
 namespace StoryApp.Modules.Identity.Application.AccessTokens;
 

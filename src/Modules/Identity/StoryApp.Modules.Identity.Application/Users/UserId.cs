@@ -1,8 +1,8 @@
 using Vogen;
 
-namespace StoryApp.Modules.Identity.Application.Accounts;
+namespace StoryApp.Modules.Identity.Application.Users;
 
-/// <summary>The id of a user. Infrastructure creates it when the account is saved.</summary>
+/// <summary>The id of a user. Infrastructure creates it when the user is saved.</summary>
 [ValueObject<Guid>]
 public readonly partial struct UserId
 {

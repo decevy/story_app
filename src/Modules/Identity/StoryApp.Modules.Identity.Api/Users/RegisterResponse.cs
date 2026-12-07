@@ -1,6 +1,6 @@
-using StoryApp.Modules.Identity.Application.Accounts;
+using StoryApp.Modules.Identity.Application.Users;
 
-namespace StoryApp.Modules.Identity.Api.Accounts;
+namespace StoryApp.Modules.Identity.Api.Users;
 
 /// <param name="Id">The new user's id.</param>
 /// <param name="PenName">The pen name as it was stored, after cleaning up.</param>

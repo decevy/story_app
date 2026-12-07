@@ -15,9 +15,9 @@ public static class IdentityErrors
     public static Error LockedOut =>
         Error.Unauthorized("identity.locked_out", "Too many failed attempts. Try again later.");
 
-    // A valid token whose account no longer exists: the token stands for no one, so the client is logged out.
+    // A valid token whose user no longer exists: the token stands for no one, so the client is logged out.
     public static Error UnknownUser =>
-        Error.Unauthorized("identity.unknown_user", "The account no longer exists.");
+        Error.Unauthorized("identity.unknown_user", "The user no longer exists.");
 
     // Missing, malformed, unknown, expired or reused: one answer, so a caller learns nothing about which.
     public static Error InvalidRefreshToken =>

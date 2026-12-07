@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using StoryApp.Modules.Identity.Application;
-using StoryApp.Modules.Identity.Application.Accounts;
+using StoryApp.Modules.Identity.Application.Users;
 
-namespace StoryApp.Modules.Identity.Infrastructure.Accounts;
+namespace StoryApp.Modules.Identity.Infrastructure.Users;
 
-internal sealed class UserAccounts(UserManager<User> userManager, IdentityModuleDbContext db) : IUserAccounts
+internal sealed class IdentityUsers(UserManager<StoredUser> userManager, IdentityModuleDbContext db) : IUsers
 {
     // The user name is the email address, so a taken address is reported under both codes.
     private static readonly string[] _emailInUseCodes =
@@ -15,7 +15,7 @@ internal sealed class UserAccounts(UserManager<User> userManager, IdentityModule
 
     public async Task<ErrorOr<UserId>> CreateAsync(string email, string penName, string password, CancellationToken cancellationToken)
     {
-        var user = new User { UserName = email, Email = email, PenName = penName };
+        var user = new StoredUser { UserName = email, Email = email, PenName = penName };
 
         IdentityResult result;
         try
@@ -59,7 +59,7 @@ internal sealed class UserAccounts(UserManager<User> userManager, IdentityModule
 
         if (!await userManager.CheckPasswordAsync(user, password))
         {
-            // Counts the failure; the last allowed one locks the account.
+            // Counts the failure; the last allowed one locks the user out.
             await userManager.AccessFailedAsync(user);
             return await userManager.IsLockedOutAsync(user) ? IdentityErrors.LockedOut : IdentityErrors.InvalidCredentials;
         }
@@ -69,9 +69,9 @@ internal sealed class UserAccounts(UserManager<User> userManager, IdentityModule
     }
 
     // A projection: only these three columns are read, and nothing is tracked.
-    public Task<Account?> FindAsync(UserId id, CancellationToken cancellationToken)
+    public Task<User?> FindAsync(UserId id, CancellationToken cancellationToken)
         => db.Users
             .Where(user => user.Id == id.Value)
-            .Select(user => new Account(UserId.From(user.Id), user.Email!, user.PenName))
+            .Select(user => new User(UserId.From(user.Id), user.Email!, user.PenName))
             .SingleOrDefaultAsync(cancellationToken);
 }

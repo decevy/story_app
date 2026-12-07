@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using StoryApp.Modules.Identity.Application.Accounts;
+using StoryApp.Modules.Identity.Application.Users;
 
-namespace StoryApp.Modules.Identity.Api.Accounts;
+namespace StoryApp.Modules.Identity.Api.Users;
 
 /// <summary>Checks a pen name against <see cref="PenNameRules.IsValid"/>, for the API's validation.</summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Parameter)]

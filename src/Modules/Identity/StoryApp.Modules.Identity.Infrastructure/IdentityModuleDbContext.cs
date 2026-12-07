@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using StoryApp.Modules.Identity.Application.Accounts;
-using StoryApp.Modules.Identity.Infrastructure.Accounts;
+using StoryApp.Modules.Identity.Application.Users;
 using StoryApp.Modules.Identity.Infrastructure.Sessions;
+using StoryApp.Modules.Identity.Infrastructure.Users;
 
 namespace StoryApp.Modules.Identity.Infrastructure;
 
@@ -11,7 +11,7 @@ namespace StoryApp.Modules.Identity.Infrastructure;
 /// The Identity module's tables, in its own schema: users (without roles) and their sessions.
 /// </summary>
 internal sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbContext> options)
-    : IdentityUserContext<User, Guid>(options)
+    : IdentityUserContext<StoredUser, Guid>(options)
 {
     public const string Schema = "identity";
 
@@ -23,7 +23,7 @@ internal sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbC
 
         builder.HasDefaultSchema(Schema);
 
-        builder.Entity<User>(user =>
+        builder.Entity<StoredUser>(user =>
         {
             user.ToTable("users");
             user.Property(u => u.PenName).HasMaxLength(PenNameRules.MaxLength);
@@ -35,7 +35,7 @@ internal sealed class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbC
         builder.Entity<Session>(session =>
         {
             session.ToTable("sessions");
-            session.HasOne<User>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+            session.HasOne<StoredUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
         });
         builder.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
         builder.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");

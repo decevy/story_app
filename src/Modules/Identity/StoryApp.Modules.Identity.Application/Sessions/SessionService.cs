@@ -1,7 +1,7 @@
 using ErrorOr;
 using Microsoft.Extensions.Options;
 using StoryApp.Modules.Identity.Application.AccessTokens;
-using StoryApp.Modules.Identity.Application.Accounts;
+using StoryApp.Modules.Identity.Application.Users;
 
 namespace StoryApp.Modules.Identity.Application.Sessions;
 
@@ -11,7 +11,7 @@ namespace StoryApp.Modules.Identity.Application.Sessions;
 /// tokens and keeps their hashes; the rules for when a token still works are here.
 /// </summary>
 public sealed class SessionService(
-    IUserAccounts accounts,
+    IUsers users,
     IUserSessions sessions,
     IAccessTokens accessTokens,
     TimeProvider time,
@@ -22,7 +22,7 @@ public sealed class SessionService(
     /// </returns>
     public async Task<ErrorOr<SessionTokens>> LogInAsync(string email, string password, CancellationToken cancellationToken)
     {
-        var userId = await accounts.CheckPasswordAsync(email, password, cancellationToken);
+        var userId = await users.CheckPasswordAsync(email, password, cancellationToken);
         if (userId.IsError)
         {
             return userId.Errors;
