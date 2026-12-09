@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using StoryApp.Common.Infrastructure;
+using StoryApp.Testing;
 using Xunit;
 
 namespace StoryApp.Host.Tests;
@@ -33,7 +34,7 @@ public sealed class StartupMigrationTests
         modules.Should().AllSatisfy(module => module.Pending.Should().Equal(module.All, module.Name));
     }
 
-    /// <summary>Starts the host, then reads per module database which migrations exist and which are still pending.</summary>
+    /// <summary>Reads per module database which migrations exist and which are still pending.</summary>
     private static async Task<List<ModuleMigrations>> MigrationStateAsync(HostFactory host)
     {
         await using var scope = host.Services.CreateAsyncScope();

@@ -3,11 +3,12 @@ using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Net.Http.Headers;
+using StoryApp.Testing;
 using Xunit;
 
 namespace StoryApp.Modules.Identity.IntegrationTests.Sessions;
 
-public sealed class RefreshEndpointTests(TestAppFactory factory)
+public sealed class RefreshEndpointTests(HostFactory factory)
 {
     private const string Password = "correct horse battery";
     private const string CookieName = "__Secure-refresh_token";

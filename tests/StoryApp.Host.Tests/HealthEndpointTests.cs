@@ -1,5 +1,6 @@
 using System.Net;
 using AwesomeAssertions;
+using StoryApp.Testing;
 using Xunit;
 
 namespace StoryApp.Host.Tests;

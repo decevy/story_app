@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using StoryApp.Modules.Identity.Infrastructure;
 using StoryApp.Modules.Identity.Infrastructure.Users;
+using StoryApp.Testing;
 using Xunit;
 
 namespace StoryApp.Modules.Identity.IntegrationTests;
@@ -12,7 +13,7 @@ public sealed class IdentityDatabaseTests : IAsyncDisposable
 {
     private readonly AsyncServiceScope _scope;
 
-    public IdentityDatabaseTests(TestAppFactory factory)
+    public IdentityDatabaseTests(HostFactory factory)
     {
         _scope = factory.Services.CreateAsyncScope();
 
