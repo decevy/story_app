@@ -40,11 +40,11 @@ public sealed class StartupMigrationTests
         var cancellationToken = TestContext.Current.CancellationToken;
 
         List<ModuleMigrations> modules = [];
-        foreach (var database in scope.ServiceProvider.GetServices<ModuleDatabase>())
+        foreach (var database in scope.ServiceProvider.GetServices<IModuleDatabase>())
         {
             var context = database.Resolve(scope.ServiceProvider);
             var pending = await context.Database.GetPendingMigrationsAsync(cancellationToken);
-            modules.Add(new ModuleMigrations(database.ContextType.Name, [.. context.Database.GetMigrations()], [.. pending]));
+            modules.Add(new ModuleMigrations(context.GetType().Name, [.. context.Database.GetMigrations()], [.. pending]));
         }
 
         return modules;

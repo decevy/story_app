@@ -16,7 +16,7 @@ public static class ModuleDatabases
 
     /// <summary>
     /// Registers <typeparamref name="TContext"/> for the module whose tables live in <paramref name="schema"/>, and
-    /// records it as a <see cref="ModuleDatabase"/> so <see cref="MigrateModuleDatabasesAsync"/> finds it.
+    /// records it as an <see cref="IModuleDatabase"/> so <see cref="MigrateModuleDatabasesAsync"/> finds it.
     /// </summary>
     public static IServiceCollection AddModuleDbContext<TContext>(
         this IServiceCollection services, IConfiguration configuration, string schema)
@@ -28,7 +28,7 @@ public static class ModuleDatabases
         services.AddDbContext<TContext>(options => options
             .UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable(MigrationsHistoryTable, schema))
             .UseSnakeCaseNamingConvention());
-        services.AddSingleton(new ModuleDatabase(typeof(TContext)));
+        services.AddSingleton<IModuleDatabase, ModuleDatabase<TContext>>();
 
         return services;
     }
@@ -37,16 +37,25 @@ public static class ModuleDatabases
     public static async Task MigrateModuleDatabasesAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
     {
         await using var scope = services.CreateAsyncScope();
-        foreach (var database in scope.ServiceProvider.GetServices<ModuleDatabase>())
+        foreach (var database in scope.ServiceProvider.GetServices<IModuleDatabase>())
         {
             await database.Resolve(scope.ServiceProvider).Database.MigrateAsync(cancellationToken);
         }
     }
+
+    private sealed class ModuleDatabase<TContext> : IModuleDatabase
+        where TContext : DbContext
+    {
+        public DbContext Resolve(IServiceProvider services) => services.GetRequiredService<TContext>();
+    }
 }
 
-/// <summary>A module's <see cref="DbContext"/>, as registered by <see cref="ModuleDatabases.AddModuleDbContext{TContext}"/>.</summary>
-public sealed record ModuleDatabase(Type ContextType)
+/// <summary>
+/// A module's <see cref="DbContext"/>, as registered by <see cref="ModuleDatabases.AddModuleDbContext{TContext}"/>.
+/// Every module registers one, so asking for all of them finds every module database.
+/// </summary>
+public interface IModuleDatabase
 {
     /// <summary>The module's <see cref="DbContext"/> from <paramref name="services"/>, which should be a scope.</summary>
-    public DbContext Resolve(IServiceProvider services) => (DbContext)services.GetRequiredService(ContextType);
+    DbContext Resolve(IServiceProvider services);
 }
