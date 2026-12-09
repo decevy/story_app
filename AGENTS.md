@@ -13,7 +13,7 @@ This repository is being **rebuilt from scratch**. Read `README.md` for the prod
 ## How we work
 
 - **The owner decides the design and reviews every ticket.** Design is settled before building (`/grill-with-docs`, `/to-spec`, `/to-tickets`). Leave `TODO`s for the owner only when the owner asks for them, each with a short hint.
-- **The owner commits.** When a ticket is built, leave the changes uncommitted in the working tree and propose a commit message; the owner reviews, polishes and commits them, and decides when to push or open a PR. This holds for skills that commit by themselves too.
+- **Commits stay on the branch.** Skills that commit by themselves (`/implement`) commit to the ticket's branch, never to `main`. The owner reviews the commits and decides when to push or open a PR.
 - **Language:** talk with the owner in Dutch, in every skill: questions, rounds, reports and review findings. Linear tickets are Dutch too. Code, comments, commit messages, docs and `GLOSSARY.md` stay English.
 - **Branches** are named `<type>/<slug>` (`feature/health-endpoint`, `bug/token-refresh`).
 - **ADRs** follow the domain-modeling skill's format and bar. Every ADR carries `status` frontmatter (`proposed`, `accepted`, `deprecated` or `superseded by ADR-NNNN`); a superseded ADR stays, pointing at its successor.
