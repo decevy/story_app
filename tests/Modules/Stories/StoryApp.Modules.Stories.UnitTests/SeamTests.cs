@@ -7,11 +7,8 @@ namespace StoryApp.Modules.Stories.UnitTests;
 public class SeamTests
 {
     [Fact]
-    public void Values_AreStored_StayFixed()
+    public void Names_AreStored_StayFixed()
     {
-        ((int)Seam.Inline).Should().Be(0);
-        ((int)Seam.Paragraph).Should().Be(1);
-        ((int)Seam.Section).Should().Be(2);
-        ((int)Seam.Chapter).Should().Be(3);
+        Enum.GetNames<Seam>().Should().BeEquivalentTo("Inline", "Paragraph", "Section", "Chapter");
     }
 }
