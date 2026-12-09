@@ -12,11 +12,13 @@ namespace StoryApp.Modules.Stories.Domain;
 /// </remarks>
 public sealed class Story
 {
-    private Story(StoryId id, string title, IReadOnlyList<Writer> writers)
+    private readonly List<Writer> _writers = [];
+
+    // Without the writers, so storage can build a story the same way and add its writers itself.
+    private Story(StoryId id, string title)
     {
         Id = id;
         Title = title;
-        Writers = writers;
     }
 
     public StoryId Id { get; }
@@ -24,7 +26,7 @@ public sealed class Story
     public string Title { get; }
 
     /// <summary>The writers in turn order.</summary>
-    public IReadOnlyList<Writer> Writers { get; }
+    public IReadOnlyList<Writer> Writers => _writers;
 
     /// <summary>How many passages the story has; the next one gets this plus one as its number.</summary>
     public int PassageCount { get; private set; }
@@ -49,7 +51,9 @@ public sealed class Story
         DomainException.ThrowIf(userIds.Count == 0, "A story needs at least one human writer.");
         DomainException.ThrowIf(userIds.Count != userIds.Distinct().Count(), "A user can be a writer in a story only once.");
 
-        return new Story(StoryId.New(), title, writersCopy);
+        var story = new Story(StoryId.New(), title);
+        story._writers.AddRange(writersCopy);
+        return story;
     }
 
     /// <summary>

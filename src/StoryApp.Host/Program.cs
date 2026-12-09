@@ -3,6 +3,7 @@ using StoryApp.Host;
 using StoryApp.Modules.Identity.Api;
 using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Infrastructure;
+using StoryApp.Modules.Stories.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services.AddJwtAuthentication();
 builder.Services.AddIdentityApi();
 builder.Services.AddIdentityApplication();
 builder.Services.AddIdentityInfrastructure(builder.Configuration);
+builder.Services.AddStoriesInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
