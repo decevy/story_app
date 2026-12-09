@@ -1,3 +1,4 @@
+using StoryApp.Common.Infrastructure;
 using StoryApp.Host;
 using StoryApp.Modules.Identity.Api;
 using StoryApp.Modules.Identity.Application;
@@ -29,4 +30,10 @@ app.MapHealthChecks("/health").AllowAnonymous();
 
 app.MapIdentityEndpoints();
 
-app.Run();
+// Only on a developer's machine: anywhere else migrating is a deliberate step, never a side effect of starting.
+if (app.Environment.IsDevelopment())
+{
+    await app.Services.MigrateModuleDatabasesAsync();
+}
+
+await app.RunAsync();
