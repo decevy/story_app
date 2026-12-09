@@ -21,7 +21,7 @@ public class StoryAddPassageTests
 
         passage.Number.Should().Be(1);
         passage.WriterId.Should().Be(_human.Id);
-        _story.Passages.Should().Equal(passage);
+        _story.PassageCount.Should().Be(1);
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public class StoryAddPassageTests
         FluentActions.Invoking(() => _story.AddPassage(_ai.Id, Seam.Inline, Text("Too early.")))
             .Should().ThrowExactly<DomainException>();
 
-        _story.Passages.Should().BeEmpty();
+        _story.PassageCount.Should().Be(0);
         _story.CurrentWriter.Should().BeSameAs(_human);
     }
 
@@ -53,13 +53,18 @@ public class StoryAddPassageTests
     }
 
     [Fact]
-    public void AddPassage_SeveralPassages_KeepsSeamsInOrder()
+    public void AddPassage_SeveralPassages_NumbersThemAndResolvesTheirSeams()
     {
-        _story.AddPassage(_human.Id, Seam.Inline, Text("It was late."));
-        _story.AddPassage(_ai.Id, Seam.Paragraph, Text("Too late."));
-        _story.AddPassage(_human.Id, Seam.Chapter, Text("Morning came."));
+        Passage[] passages =
+        [
+            _story.AddPassage(_human.Id, Seam.Inline, Text("It was late.")),
+            _story.AddPassage(_ai.Id, Seam.Paragraph, Text("Too late.")),
+            _story.AddPassage(_human.Id, Seam.Chapter, Text("Morning came.")),
+        ];
 
-        _story.Passages.Select(p => p.SeamBefore).Should().Equal(Seam.Chapter, Seam.Paragraph, Seam.Chapter);
+        passages.Select(p => p.Number).Should().Equal(1, 2, 3);
+        passages.Select(p => p.SeamBefore).Should().Equal(Seam.Chapter, Seam.Paragraph, Seam.Chapter);
+        _story.PassageCount.Should().Be(3);
     }
 
     [Fact]
@@ -104,7 +109,16 @@ public class StoryAddPassageTests
     {
         _story.AddPassage(_human.Id, null, [new Segment("It was late.", Seam.Inline), new Segment("The end.", Seam.Chapter)]);
 
-        _story.Passages[^1].SeamAfter.Should().Be(Seam.Chapter);
+        _story.SeamAfterLastPassage.Should().Be(Seam.Chapter);
+    }
+
+    [Fact]
+    public void AddPassage_EachPassage_TracksSeamAfterItsLastSegment()
+    {
+        _story.AddPassage(_human.Id, null, [new Segment("It was late.", Seam.Chapter)]);
+        _story.AddPassage(_ai.Id, null, [new Segment("Too late.", Seam.Inline), new Segment("Morning came.", Seam.Paragraph)]);
+
+        _story.SeamAfterLastPassage.Should().Be(Seam.Paragraph);
     }
 
     [Theory]
@@ -118,7 +132,8 @@ public class StoryAddPassageTests
         FluentActions.Invoking(() => _story.AddPassage(_human.Id, null, segments))
             .Should().ThrowExactly<DomainException>();
 
-        _story.Passages.Should().BeEmpty();
+        _story.PassageCount.Should().Be(0);
+        _story.SeamAfterLastPassage.Should().BeNull();
     }
 
     [Theory]
@@ -142,7 +157,8 @@ public class StoryAddPassageTests
         FluentActions.Invoking(() => _story.AddPassage(_ai.Id, seamBefore, Text("Morning came.")))
             .Should().ThrowExactly<DomainException>();
 
-        _story.Passages.Should().ContainSingle();
+        _story.PassageCount.Should().Be(1);
+        _story.SeamAfterLastPassage.Should().Be(Seam.Chapter);
         _story.CurrentWriter.Should().BeSameAs(_ai);
     }
 
@@ -165,6 +181,6 @@ public class StoryAddPassageTests
         solo.AddPassage(_human.Id, Seam.Inline, Text("Monday."));
         solo.AddPassage(_human.Id, Seam.Paragraph, Text("Tuesday."));
 
-        solo.Passages.Should().HaveCount(2);
+        solo.PassageCount.Should().Be(2);
     }
 }
