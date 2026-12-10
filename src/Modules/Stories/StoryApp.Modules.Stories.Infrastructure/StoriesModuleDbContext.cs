@@ -73,6 +73,7 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
             passage.Ignore(p => p.Segments);
             passage.ComplexCollection<List<Segment>, Segment>(PassageSegmentsField, segments =>
             {
+                // The mapped member is the field _segments; without a name the column would be called that.
                 segments.ToJson("segments");
                 // The snake_case naming convention covers columns, not JSON keys, so they are named here.
                 segments.Property(s => s.Text).HasJsonPropertyName("text");
