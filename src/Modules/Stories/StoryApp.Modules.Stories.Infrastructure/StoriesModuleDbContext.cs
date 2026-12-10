@@ -35,8 +35,6 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
             // Get-only properties are not mapped by convention; the constructor sets them.
             story.Property(s => s.Title);
             story.Ignore(s => s.CurrentWriter);
-            // No foreign key to Identity's users (ADR-0002): a writer's user_id is only a copy of the id.
-            story.HasMany(s => s.Writers).WithOne().HasForeignKey(WriterStoryId).IsRequired().OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Writer>(writer =>
@@ -44,8 +42,12 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
             writer.ToTable("writers");
             writer.Property(w => w.Id).ValueGeneratedNever();
             writer.Property(w => w.Kind);
+            // No foreign key to Identity's users (ADR-0002): a writer's user_id is only a copy of the id.
             writer.Property(w => w.UserId);
             writer.Property(w => w.Position);
+            // A writer belongs to one story, but the domain's writer doesn't know which: story_id is a shadow foreign key.
+            writer.HasOne<Story>().WithMany(s => s.Writers)
+                .HasForeignKey(WriterStoryId).IsRequired().OnDelete(DeleteBehavior.Cascade);
             writer.HasIndex(WriterStoryId, nameof(Writer.Position)).IsUnique();
         });
     }
