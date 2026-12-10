@@ -2,12 +2,12 @@ namespace StoryApp.Modules.Stories.Domain;
 
 /// <summary>
 /// A story written in turns. Its writers take turns in a fixed order, starting with the first.
-/// The story is the only way to add a passage, so the turn order cannot be bypassed.
+/// The story is the only way to write a passage, so the turn order cannot be bypassed.
 /// </summary>
 /// <remarks>
 /// The story does not hold its passages. Its rules need only two facts about them: how many there are (for the turn
 /// and the next number) and the seam after the last one (for the chapter rules). It keeps those two itself, so writing
-/// a passage never loads the ones before; <see cref="AddPassage"/> returns the new passage for the caller to store,
+/// a passage never loads the ones before; <see cref="WritePassage"/> returns the new passage for the caller to store,
 /// and passages are read elsewhere. <see cref="Passage"/> still belongs to the story, because only the story creates one.
 /// </remarks>
 public sealed class Story
@@ -51,6 +51,11 @@ public sealed class Story
         DomainException.ThrowIf(userIds.Count == 0, "A story needs at least one human writer.");
         DomainException.ThrowIf(userIds.Count != userIds.Distinct().Count(), "A user can be a writer in a story only once.");
 
+        foreach (var (position, writer) in writersCopy.Index())
+        {
+            writer.Position = position;
+        }
+
         var story = new Story(StoryId.New(), title);
         story._writers.AddRange(writersCopy);
         return story;
@@ -70,7 +75,7 @@ public sealed class Story
     /// The writer is not in this story, it is not their turn, a segment other than the last ends with
     /// <see cref="Seam.Chapter"/>, or <paramref name="seamBefore"/> overrides a chapter ending.
     /// </exception>
-    public Passage AddPassage(WriterId writerId, Seam? seamBefore, IEnumerable<Segment> segments)
+    public Passage WritePassage(WriterId writerId, Seam? seamBefore, IEnumerable<Segment> segments)
     {
         DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), "This writer is not in this story.");
         DomainException.ThrowIf(CurrentWriter.Id != writerId, "It is not this writer's turn.");

@@ -17,6 +17,7 @@ public class StoryTests
 
         story.Title.Should().Be("The Lighthouse");
         story.Writers.Should().Equal(first, ai, last);
+        story.Writers.Select(w => w.Position).Should().Equal(0, 1, 2);
         story.PassageCount.Should().Be(0);
         story.SeamAfterLastPassage.Should().BeNull();
     }

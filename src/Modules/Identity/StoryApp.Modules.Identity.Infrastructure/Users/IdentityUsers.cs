@@ -10,7 +10,7 @@ namespace StoryApp.Modules.Identity.Infrastructure.Users;
 internal sealed class IdentityUsers(UserManager<StoredUser> userManager, IdentityModuleDbContext db) : IUsers
 {
     // The user name is the email address, so a taken address is reported under both codes.
-    private static readonly string[] _emailInUseCodes =
+    private static readonly string[] s_emailInUseCodes =
         [nameof(IdentityErrorDescriber.DuplicateEmail), nameof(IdentityErrorDescriber.DuplicateUserName)];
 
     public async Task<ErrorOr<UserId>> CreateAsync(string email, string penName, string password, CancellationToken cancellationToken)
@@ -28,7 +28,7 @@ internal sealed class IdentityUsers(UserManager<StoredUser> userManager, Identit
             return IdentityErrors.EmailInUse;
         }
 
-        if (result.Errors.Any(error => _emailInUseCodes.Contains(error.Code)))
+        if (result.Errors.Any(error => s_emailInUseCodes.Contains(error.Code)))
         {
             return IdentityErrors.EmailInUse;
         }

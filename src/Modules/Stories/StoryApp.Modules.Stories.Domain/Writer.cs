@@ -20,6 +20,9 @@ public sealed class Writer
     /// <summary>The Identity user behind a human writer; <c>null</c> for the AI.</summary>
     public UserId? UserId { get; }
 
+    /// <summary>The writer's place in the story's turn order: 0 for the first. Set by <see cref="Story.Create"/>.</summary>
+    public int Position { get; internal set; }
+
     public static Writer ForUser(UserId userId) => new(WriterId.New(), WriterKind.Human, userId);
 
     public static Writer ForAi() => new(WriterId.New(), WriterKind.Ai, null);

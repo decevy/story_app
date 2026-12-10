@@ -10,12 +10,6 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
 {
     public const string Schema = "stories";
 
-    /// <summary>
-    /// The shadow property on a writer that holds its place in the turn order: 0 for the first writer.
-    /// The domain keeps the order as the order of <see cref="Story.Writers"/>; storage sets this from it.
-    /// </summary>
-    public const string WriterPosition = "Position";
-
     /// <summary>The shadow foreign key from a writer to its story; the domain's writer doesn't know its story.</summary>
     private const string WriterStoryId = "StoryId";
 
@@ -49,8 +43,8 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
             writer.Property(w => w.Id).ValueGeneratedNever();
             writer.Property(w => w.Kind);
             writer.Property(w => w.UserId);
-            writer.Property<int>(WriterPosition);
-            writer.HasIndex(WriterStoryId, WriterPosition).IsUnique();
+            writer.Property(w => w.Position);
+            writer.HasIndex(WriterStoryId, nameof(Writer.Position)).IsUnique();
         });
     }
 }

@@ -23,7 +23,7 @@ public sealed class Passage
     public WriterId WriterId { get; }
 
     /// <summary>
-    /// The seam that joins this passage to the one before: always stored, already resolved by <see cref="Story.AddPassage"/>.
+    /// The seam that joins this passage to the one before: always stored, already resolved by <see cref="Story.WritePassage"/>.
     /// <see cref="Seam.Chapter"/> for the first passage.
     /// </summary>
     public Seam SeamBefore { get; }

@@ -8,12 +8,12 @@ namespace StoryApp.Modules.Stories.Infrastructure;
 /// <see cref="JsonNamingPolicy.SnakeCaseLower"/> gives in JSON. A name that is stored must therefore never be renamed.
 /// </summary>
 internal sealed class SnakeCaseEnumConverter<TEnum>() : ValueConverter<TEnum, string>(
-    value => Names[value],
-    name => Values[name])
+    value => s_names[value],
+    name => s_values[name])
     where TEnum : struct, Enum
 {
-    private static readonly Dictionary<TEnum, string> Names = Enum.GetValues<TEnum>()
+    private static readonly Dictionary<TEnum, string> s_names = Enum.GetValues<TEnum>()
         .ToDictionary(value => value, value => JsonNamingPolicy.SnakeCaseLower.ConvertName(value.ToString()));
 
-    private static readonly Dictionary<string, TEnum> Values = Names.ToDictionary(pair => pair.Value, pair => pair.Key);
+    private static readonly Dictionary<string, TEnum> s_values = s_names.ToDictionary(pair => pair.Value, pair => pair.Key);
 }

@@ -6,12 +6,12 @@ namespace StoryApp.Modules.Stories.UnitTests;
 
 public class PassageTests
 {
-    private static readonly WriterId _writerId = WriterId.New();
+    private static readonly WriterId s_writerId = WriterId.New();
 
     [Fact]
     public void Create_WithSegments_KeepsSegmentsAndSeamsInOrder()
     {
-        var passage = Passage.Create(1, _writerId, Seam.Chapter,
+        var passage = Passage.Create(1, s_writerId, Seam.Chapter,
         [
             new Segment("It was late.", Seam.Inline),
             new Segment("Too late.", Seam.Paragraph),
@@ -27,7 +27,7 @@ public class PassageTests
     [Fact]
     public void Create_NoSegments_Throws()
     {
-        FluentActions.Invoking(() => Passage.Create(1, _writerId, Seam.Inline, [])).Should().ThrowExactly<ArgumentException>();
+        FluentActions.Invoking(() => Passage.Create(1, s_writerId, Seam.Inline, [])).Should().ThrowExactly<ArgumentException>();
     }
 
     [Theory]
@@ -35,14 +35,14 @@ public class PassageTests
     [InlineData(-1)]
     public void Create_NumberBelowOne_Throws(int number)
     {
-        FluentActions.Invoking(() => Passage.Create(number, _writerId, Seam.Inline, [new Segment("Text.", Seam.Inline)]))
+        FluentActions.Invoking(() => Passage.Create(number, s_writerId, Seam.Inline, [new Segment("Text.", Seam.Inline)]))
             .Should().ThrowExactly<ArgumentOutOfRangeException>();
     }
 
     [Fact]
     public void Create_UnknownSeamBefore_Throws()
     {
-        FluentActions.Invoking(() => Passage.Create(1, _writerId, (Seam)99, [new Segment("Text.", Seam.Inline)]))
+        FluentActions.Invoking(() => Passage.Create(1, s_writerId, (Seam)99, [new Segment("Text.", Seam.Inline)]))
             .Should().ThrowExactly<ArgumentOutOfRangeException>();
     }
 
@@ -50,7 +50,7 @@ public class PassageTests
     public void Create_InputListChangedAfterwards_PassageUnchanged()
     {
         List<Segment> segments = [new Segment("First.", Seam.Inline)];
-        var passage = Passage.Create(1, _writerId, Seam.Inline, segments);
+        var passage = Passage.Create(1, s_writerId, Seam.Inline, segments);
 
         segments.Add(new Segment("Sneaked in.", Seam.Inline));
 
