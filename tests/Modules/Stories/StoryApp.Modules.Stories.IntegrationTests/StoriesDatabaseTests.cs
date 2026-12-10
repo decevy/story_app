@@ -58,18 +58,51 @@ public sealed class StoriesDatabaseTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AddPassage_TwoPassages_StoresNumbersWritersSeamsAndSegmentsInOrder()
+    {
+        var first = Writer.ForUser(UserId.From(Guid.CreateVersion7()));
+        var ai = Writer.ForAi();
+        var story = Story.Create("The Copper Bell", [first, ai]);
+        await Stories.AddAsync(story, Ct);
+        var loaded = await Stories.FindAsync(story.Id, Ct) ?? throw new InvalidOperationException("The story was not saved.");
+
+        var firstSaved = await Stories.AddPassageAsync(loaded, loaded.WritePassage(first.Id, null, [
+            new Segment("The bell rang once.", Seam.Inline),
+            new Segment("Then it was quiet.", Seam.Paragraph),
+        ]), Ct);
+        var secondSaved = await Stories.AddPassageAsync(loaded, loaded.WritePassage(ai.Id, Seam.Section, [
+            new Segment("Years later, it rang again.", Seam.Chapter),
+        ]), Ct);
+
+        var rows = await Db.Database
+            .SqlQuery<string>($"""
+                SELECT number || ' ' || writer_id || ' ' || seam_before || ' ' || segments::text AS "Value"
+                FROM stories.passages WHERE story_id = {story.Id.Value} ORDER BY number
+                """)
+            .ToListAsync(Ct);
+
+        firstSaved.IsError.Should().BeFalse();
+        secondSaved.IsError.Should().BeFalse();
+        rows.Should().Equal(
+            $$"""1 {{first.Id.Value}} chapter [{"text": "The bell rang once.", "seam_after": "inline"}, {"text": "Then it was quiet.", "seam_after": "paragraph"}]""",
+            $$"""2 {{ai.Id.Value}} section [{"text": "Years later, it rang again.", "seam_after": "chapter"}]""");
+    }
+
+    [Fact]
     public async Task Migrations_OnEmptyDatabase_CreateIdColumnsAsUuid()
     {
         var types = await Db.Database
             .SqlQuery<string>($"""
                 SELECT table_name || '.' || column_name || ' ' || data_type AS "Value"
                 FROM information_schema.columns
-                WHERE table_schema = 'stories' AND column_name IN ('id', 'story_id', 'user_id')
+                WHERE table_schema = 'stories' AND column_name IN ('id', 'story_id', 'user_id', 'writer_id')
                 """)
             .ToListAsync(Ct);
 
         types.Should().BeEquivalentTo(
-            "stories.id uuid", "writers.id uuid", "writers.story_id uuid", "writers.user_id uuid");
+            "stories.id uuid",
+            "writers.id uuid", "writers.story_id uuid", "writers.user_id uuid",
+            "passages.id uuid", "passages.story_id uuid", "passages.writer_id uuid");
     }
 
     public async ValueTask DisposeAsync()

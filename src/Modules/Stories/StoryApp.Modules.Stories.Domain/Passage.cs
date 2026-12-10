@@ -6,13 +6,15 @@ namespace StoryApp.Modules.Stories.Domain;
 /// </summary>
 public sealed class Passage
 {
-    private Passage(PassageId id, int number, WriterId writerId, Seam seamBefore, IReadOnlyList<Segment> segments)
+    private readonly List<Segment> _segments = [];
+
+    // Without the segments, so storage can build a passage the same way and add its segments itself.
+    private Passage(PassageId id, int number, WriterId writerId, Seam seamBefore)
     {
         Id = id;
         Number = number;
         WriterId = writerId;
         SeamBefore = seamBefore;
-        Segments = segments;
     }
 
     public PassageId Id { get; }
@@ -28,7 +30,7 @@ public sealed class Passage
     /// </summary>
     public Seam SeamBefore { get; }
 
-    public IReadOnlyList<Segment> Segments { get; }
+    public IReadOnlyList<Segment> Segments => _segments;
 
     /// <summary>How the text continues after this passage: the seam after its last segment.</summary>
     public Seam SeamAfter => Segments[^1].SeamAfter;
@@ -42,12 +44,13 @@ public sealed class Passage
             throw new ArgumentOutOfRangeException(nameof(seamBefore), seamBefore, "Unknown seam.");
         }
 
-        Segment[] copy = [.. segments];
-        if (copy.Length == 0)
+        var passage = new Passage(PassageId.New(), number, writerId, seamBefore);
+        passage._segments.AddRange(segments);
+        if (passage._segments.Count == 0)
         {
             throw new ArgumentException("A passage needs at least one segment.", nameof(segments));
         }
 
-        return new Passage(PassageId.New(), number, writerId, seamBefore, copy);
+        return passage;
     }
 }

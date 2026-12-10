@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="ErrorOr" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\StoryApp.Modules.Stories.Domain\StoryApp.Modules.Stories.Domain.csproj" />
   </ItemGroup>
 
