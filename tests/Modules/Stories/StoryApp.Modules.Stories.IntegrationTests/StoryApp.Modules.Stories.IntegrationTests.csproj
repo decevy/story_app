@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\src\StoryApp.Host\StoryApp.Host.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Modules\Stories\StoryApp.Modules.Stories.Application\StoryApp.Modules.Stories.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\src\Modules\Stories\StoryApp.Modules.Stories.Infrastructure\StoryApp.Modules.Stories.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\StoryApp.Testing\StoryApp.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -6,16 +6,22 @@ namespace StoryApp.Modules.Stories.Domain;
 /// </summary>
 public sealed class Passage
 {
-    private Passage(PassageId id, int number, WriterId writerId, Seam seamBefore, IReadOnlyList<Segment> segments)
+    private readonly List<Segment> _segments = [];
+
+    // Without the segments, so storage can build a passage the same way and add its segments itself.
+    private Passage(PassageId id, StoryId storyId, int number, WriterId writerId, Seam seamBefore)
     {
         Id = id;
+        StoryId = storyId;
         Number = number;
         WriterId = writerId;
         SeamBefore = seamBefore;
-        Segments = segments;
     }
 
     public PassageId Id { get; }
+
+    /// <summary>The story this passage belongs to.</summary>
+    public StoryId StoryId { get; }
 
     /// <summary>The place of this passage in the story: 1, 2, 3…</summary>
     public int Number { get; }
@@ -23,17 +29,17 @@ public sealed class Passage
     public WriterId WriterId { get; }
 
     /// <summary>
-    /// The seam that joins this passage to the one before: always stored, already resolved by <see cref="Story.AddPassage"/>.
+    /// The seam that joins this passage to the one before: always stored, already resolved by <see cref="Story.WritePassage"/>.
     /// <see cref="Seam.Chapter"/> for the first passage.
     /// </summary>
     public Seam SeamBefore { get; }
 
-    public IReadOnlyList<Segment> Segments { get; }
+    public IReadOnlyList<Segment> Segments => _segments;
 
     /// <summary>How the text continues after this passage: the seam after its last segment.</summary>
     public Seam SeamAfter => Segments[^1].SeamAfter;
 
-    internal static Passage Create(int number, WriterId writerId, Seam seamBefore, IEnumerable<Segment> segments)
+    internal static Passage Create(StoryId storyId, int number, WriterId writerId, Seam seamBefore, IEnumerable<Segment> segments)
     {
         // The number comes from Story and the rest is checked by the API, so failing here is a bug.
         ArgumentOutOfRangeException.ThrowIfLessThan(number, 1);
@@ -42,12 +48,13 @@ public sealed class Passage
             throw new ArgumentOutOfRangeException(nameof(seamBefore), seamBefore, "Unknown seam.");
         }
 
-        Segment[] copy = [.. segments];
-        if (copy.Length == 0)
+        var passage = new Passage(PassageId.New(), storyId, number, writerId, seamBefore);
+        passage._segments.AddRange(segments);
+        if (passage._segments.Count == 0)
         {
             throw new ArgumentException("A passage needs at least one segment.", nameof(segments));
         }
 
-        return new Passage(PassageId.New(), number, writerId, seamBefore, copy);
+        return passage;
     }
 }

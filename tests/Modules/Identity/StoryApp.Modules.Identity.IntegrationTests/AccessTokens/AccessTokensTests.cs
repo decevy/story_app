@@ -7,11 +7,12 @@ using Microsoft.IdentityModel.Tokens;
 using StoryApp.Modules.Identity.Application.AccessTokens;
 using StoryApp.Modules.Identity.Application.Users;
 using StoryApp.Modules.Identity.Infrastructure.AccessTokens;
+using StoryApp.Testing;
 using Xunit;
 
 namespace StoryApp.Modules.Identity.IntegrationTests.AccessTokens;
 
-public sealed class AccessTokensTests(TestAppFactory factory)
+public sealed class AccessTokensTests(HostFactory factory)
 {
     private IAccessTokens AccessTokens { get; } = factory.Services.GetRequiredService<IAccessTokens>();
 

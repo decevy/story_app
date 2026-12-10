@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\StoryApp.Host\StoryApp.Host.csproj" />
+    <ProjectReference Include="..\..\src\StoryApp.Common.Infrastructure\StoryApp.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\StoryApp.Testing\StoryApp.Testing.csproj" />
   </ItemGroup>
 
 </Project>

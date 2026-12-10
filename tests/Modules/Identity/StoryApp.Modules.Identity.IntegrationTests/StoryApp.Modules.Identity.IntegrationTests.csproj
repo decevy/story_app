@@ -7,7 +7,6 @@
   <ItemGroup>
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
-    <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="xunit.v3.mtp-v2" />
   </ItemGroup>
 
@@ -15,6 +14,7 @@
     <ProjectReference Include="..\..\..\..\src\StoryApp.Host\StoryApp.Host.csproj" />
     <ProjectReference Include="..\..\..\..\src\Modules\Identity\StoryApp.Modules.Identity.Application\StoryApp.Modules.Identity.Application.csproj" />
     <ProjectReference Include="..\..\..\..\src\Modules\Identity\StoryApp.Modules.Identity.Infrastructure\StoryApp.Modules.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\StoryApp.Testing\StoryApp.Testing.csproj" />
   </ItemGroup>
 
 </Project>

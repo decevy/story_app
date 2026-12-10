@@ -2,11 +2,12 @@ using System.Net;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Net.Http.Headers;
+using StoryApp.Testing;
 using Xunit;
 
 namespace StoryApp.Modules.Identity.IntegrationTests.Sessions;
 
-public sealed class LoginEndpointTests(TestAppFactory factory)
+public sealed class LoginEndpointTests(HostFactory factory)
 {
     private const string Password = "correct horse battery";
 

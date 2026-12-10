@@ -8,12 +8,13 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using StoryApp.Modules.Identity.Infrastructure.AccessTokens;
+using StoryApp.Testing;
 using Xunit;
 
 namespace StoryApp.Modules.Identity.IntegrationTests.Users;
 
 /// <summary>The protected endpoint, and with it the host's token check.</summary>
-public sealed class MeEndpointTests(TestAppFactory factory)
+public sealed class MeEndpointTests(HostFactory factory)
 {
     private const string Password = "correct horse battery";
 

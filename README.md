@@ -59,14 +59,17 @@ psql "postgresql://storyapp:local-dev-only@localhost:5432/storyapp"
 
 **Database schema**
 
-Each module has its own migrations. Install the `dotnet ef` tool once, then bring the database up to date after pulling new migrations:
+Each module has its own migrations. In Development the host applies every module's pending migrations when it starts, so after pulling new migrations, starting the API is enough. Outside Development it never migrates.
+
+To add a migration, or to update the database without starting the host, install the `dotnet ef` tool once and point it at the module's Infrastructure project and `DbContext` (the host knows every module's, so `--context` is required). For Stories:
 
 ```sh
 dotnet tool restore   # once; installs dotnet-ef from dotnet-tools.json
-dotnet ef database update --project src/Modules/Identity/StoryApp.Modules.Identity.Infrastructure --startup-project src/StoryApp.Host
+dotnet ef migrations add <Name> --context StoriesModuleDbContext --project src/Modules/Stories/StoryApp.Modules.Stories.Infrastructure --startup-project src/StoryApp.Host
+dotnet ef database update --context StoriesModuleDbContext --project src/Modules/Stories/StoryApp.Modules.Stories.Infrastructure --startup-project src/StoryApp.Host
 ```
 
-To add a migration, use `dotnet ef migrations add <Name>` with the same `--project` and `--startup-project`.
+For Identity, use `--context IdentityModuleDbContext` and its Infrastructure project.
 
 **Signing key for access tokens**
 

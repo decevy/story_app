@@ -8,6 +8,7 @@ using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Application.Sessions;
 using StoryApp.Modules.Identity.Application.Users;
 using StoryApp.Modules.Identity.Infrastructure;
+using StoryApp.Testing;
 using Xunit;
 
 namespace StoryApp.Modules.Identity.IntegrationTests.Sessions;
@@ -19,7 +20,7 @@ public sealed class SessionServiceTests : IAsyncDisposable
     private readonly AsyncServiceScope _scope;
     private readonly AsyncServiceScope _checkScope;
 
-    public SessionServiceTests(TestAppFactory factory)
+    public SessionServiceTests(HostFactory factory)
     {
         _scope = factory.Services.CreateAsyncScope();
         _checkScope = factory.Services.CreateAsyncScope();

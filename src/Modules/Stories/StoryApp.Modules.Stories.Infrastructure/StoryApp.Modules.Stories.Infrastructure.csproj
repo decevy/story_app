@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\StoryApp.Common.Infrastructure\StoryApp.Common.Infrastructure.csproj" />
+    <ProjectReference Include="..\StoryApp.Modules.Stories.Application\StoryApp.Modules.Stories.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The integration tests use the DbContext directly. -->
+    <InternalsVisibleTo Include="StoryApp.Modules.Stories.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

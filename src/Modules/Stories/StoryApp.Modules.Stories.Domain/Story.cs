@@ -2,17 +2,23 @@ namespace StoryApp.Modules.Stories.Domain;
 
 /// <summary>
 /// A story written in turns. Its writers take turns in a fixed order, starting with the first.
-/// The story is the only way to add a passage, so the turn order cannot be bypassed.
+/// The story is the only way to write a passage, so the turn order cannot be bypassed.
 /// </summary>
+/// <remarks>
+/// The story does not hold its passages. Its rules need only two facts about them: how many there are (for the turn
+/// and the next number) and the seam after the last one (for the chapter rules). It keeps those two itself, so writing
+/// a passage never loads the ones before; <see cref="WritePassage"/> returns the new passage for the caller to store,
+/// and passages are read elsewhere. <see cref="Passage"/> still belongs to the story, because only the story creates one.
+/// </remarks>
 public sealed class Story
 {
-    private readonly List<Passage> _passages = [];
+    private readonly List<Writer> _writers = [];
 
-    private Story(StoryId id, string title, IReadOnlyList<Writer> writers)
+    // Without the writers, so storage can build a story the same way and add its writers itself.
+    private Story(StoryId id, string title)
     {
         Id = id;
         Title = title;
-        Writers = writers;
     }
 
     public StoryId Id { get; }
@@ -20,15 +26,16 @@ public sealed class Story
     public string Title { get; }
 
     /// <summary>The writers in turn order.</summary>
-    public IReadOnlyList<Writer> Writers { get; }
+    public IReadOnlyList<Writer> Writers => _writers;
 
-    public IReadOnlyList<Passage> Passages => _passages;
-
-    /// <summary>The writer whose turn it is: round-robin over <see cref="Writers"/>, one passage per turn.</summary>
-    public Writer CurrentWriter => Writers[_passages.Count % Writers.Count];
+    /// <summary>How many passages the story has; the next one gets this plus one as its number.</summary>
+    public int PassageCount { get; private set; }
 
     /// <summary>How the text continues after the last passage; <see langword="null"/> while the story has none.</summary>
-    private Seam? SeamAfterLastPassage => _passages.Count == 0 ? null : _passages[^1].SeamAfter;
+    public Seam? SeamAfterLastPassage { get; private set; }
+
+    /// <summary>The writer whose turn it is: round-robin over <see cref="Writers"/>, one passage per turn.</summary>
+    public Writer CurrentWriter => Writers[PassageCount % Writers.Count];
 
     /// <summary>Starts a story. The order of <paramref name="writers"/> is the turn order.</summary>
     /// <exception cref="DomainException">No human writer, more than one AI writer, or a user twice.</exception>
@@ -44,11 +51,20 @@ public sealed class Story
         DomainException.ThrowIf(userIds.Count == 0, "A story needs at least one human writer.");
         DomainException.ThrowIf(userIds.Count != userIds.Distinct().Count(), "A user can be a writer in a story only once.");
 
-        return new Story(StoryId.New(), title, writersCopy);
+        var story = new Story(StoryId.New(), title);
+        foreach (var (position, writer) in writersCopy.Index())
+        {
+            writer.StoryId = story.Id;
+            writer.Position = position;
+        }
+
+        story._writers.AddRange(writersCopy);
+        return story;
     }
 
     /// <summary>
-    /// Adds the next passage, written by <paramref name="writerId"/>. The turn then moves to the next writer.
+    /// Adds the next passage, written by <paramref name="writerId"/>, and returns it for the caller to store.
+    /// The turn then moves to the next writer.
     /// </summary>
     /// <remarks>
     /// <paramref name="seamBefore"/> is how this passage joins the one before. <see langword="null"/> takes over the seam
@@ -60,7 +76,7 @@ public sealed class Story
     /// The writer is not in this story, it is not their turn, a segment other than the last ends with
     /// <see cref="Seam.Chapter"/>, or <paramref name="seamBefore"/> overrides a chapter ending.
     /// </exception>
-    public Passage AddPassage(WriterId writerId, Seam? seamBefore, IEnumerable<Segment> segments)
+    public Passage WritePassage(WriterId writerId, Seam? seamBefore, IEnumerable<Segment> segments)
     {
         DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), "This writer is not in this story.");
         DomainException.ThrowIf(CurrentWriter.Id != writerId, "It is not this writer's turn.");
@@ -82,8 +98,9 @@ public sealed class Story
             ? seamBefore ?? seamAfterLast
             : Seam.Chapter;
 
-        var passage = Passage.Create(_passages.Count + 1, writerId, seam, segmentsCopy);
-        _passages.Add(passage);
+        var passage = Passage.Create(Id, PassageCount + 1, writerId, seam, segmentsCopy);
+        PassageCount = passage.Number;
+        SeamAfterLastPassage = passage.SeamAfter;
         return passage;
     }
 }

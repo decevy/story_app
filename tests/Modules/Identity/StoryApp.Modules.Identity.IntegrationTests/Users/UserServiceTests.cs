@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Application.Users;
 using StoryApp.Modules.Identity.Infrastructure;
+using StoryApp.Testing;
 using Xunit;
 
 namespace StoryApp.Modules.Identity.IntegrationTests.Users;
@@ -15,7 +16,7 @@ public sealed class UserServiceTests : IAsyncDisposable
     private readonly AsyncServiceScope _scope;
     private readonly AsyncServiceScope _checkScope;
 
-    public UserServiceTests(TestAppFactory factory)
+    public UserServiceTests(HostFactory factory)
     {
         _scope = factory.Services.CreateAsyncScope();
         _checkScope = factory.Services.CreateAsyncScope();

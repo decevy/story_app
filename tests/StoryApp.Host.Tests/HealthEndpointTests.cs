@@ -1,12 +1,12 @@
 using System.Net;
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
+using StoryApp.Testing;
 using Xunit;
 
 namespace StoryApp.Host.Tests;
 
-public class HealthEndpointTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class HealthEndpointTests(HostFactory factory)
+    : IClassFixture<HostFactory>
 {
     [Fact]
     public async Task HealthEndpoint_WhenHostIsUp_Returns200()

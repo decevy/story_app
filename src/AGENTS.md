@@ -22,7 +22,13 @@ Each concept has its own id: a `readonly partial struct` with Vogen's `[ValueObj
 ## Data
 
 - **Writes** go through a repository per aggregate, **reads** through a query interface per module returning DTOs shaped for one use. Both are defined in Application and implemented in Infrastructure, so Application has no EF Core.
-- **Mapping** uses the Fluent API in Infrastructure (`OnModelCreating` or configuration classes), with no mapping attributes. Every `DbContext` calls `UseSnakeCaseNamingConvention()`; names a framework sets itself (ASP.NET Core Identity's tables) are renamed in the mapping to match. Migration history lives in `<schema>.__ef_migrations_history`.
+- **Saving:** a use case changes one aggregate, and its repository saves it (calls `SaveChangesAsync` itself); there is no separate unit of work. An aggregate holds only what its rules need: what screens show is read through the query interface, not by loading it into the aggregate.
+- **DbContext setup** goes through the helper in `Common.Infrastructure`, which sets up Npgsql, `UseSnakeCaseNamingConvention()` and the migration history in `<schema>.__ef_migrations_history`.
+- **Mapping** uses the Fluent API in Infrastructure (`OnModelCreating` or configuration classes), with no mapping attributes. Names a framework sets itself (ASP.NET Core Identity's tables) are renamed in the mapping to match the snake_case convention.
+- **Ids** are converted by one generic `GuidIdConverter<TId>` in Infrastructure, registered per id in `ConfigureConventions` (`Properties<StoryId>().HaveConversion<GuidIdConverter<StoryId>>()`), the same way as enums. It works through Vogen's `IVogen<TSelf, TPrimitive>` interface, which the ids' project turns on with `[assembly: VogenDefaults(staticAbstractsGeneration: ...)]`, so Domain needs no EF Core. They are stored as `uuid`.
+- **Enums** are stored as snake_case text, not numbers, in columns and in JSON alike. Their numeric values don't matter; their names are stored, so never rename a value.
+- **Relationships:** a part carries its owner's id (`Writer.StoryId`, `Passage.StoryId`), so the domain reads what belongs to what and every foreign key is a real property. The owner also holds a collection of its parts when its rules need them and they are few (`Story.Writers`); parts that are stored and read on their own or grow without bound are not in a collection (a story's passages). No shadow properties.
+- **Value objects without identity** that are always read and written with their owner (a passage's segments) are a complex collection stored as `jsonb`, not a table of their own.
 - **Migrations** are created with `dotnet ef` (commands in the README). In Development the host applies every module's migrations at startup; outside Development it never migrates.
 
 ## Errors
