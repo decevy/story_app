@@ -17,7 +17,9 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
-        configurationBuilder.RegisterAllInStoriesIdConverters();
+        configurationBuilder.Properties<StoryId>().HaveConversion<GuidIdConverter<StoryId>>();
+        configurationBuilder.Properties<WriterId>().HaveConversion<GuidIdConverter<WriterId>>();
+        configurationBuilder.Properties<UserId>().HaveConversion<GuidIdConverter<UserId>>();
         configurationBuilder.Properties<WriterKind>().HaveConversion<SnakeCaseEnumConverter<WriterKind>>();
         configurationBuilder.Properties<Seam>().HaveConversion<SnakeCaseEnumConverter<Seam>>();
     }

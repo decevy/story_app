@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
-    <PackageReference Include="Vogen" />
   </ItemGroup>
 
   <ItemGroup>
