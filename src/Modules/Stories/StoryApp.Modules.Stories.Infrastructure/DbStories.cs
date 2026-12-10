@@ -26,10 +26,7 @@ internal sealed class DbStories(StoriesModuleDbContext db) : IStories
             throw new InvalidOperationException("The story must be loaded with FindAsync on this repository before writing to it.");
         }
 
-        // The story id is set before the passage is added: an unset id cannot be compared while EF tracks it.
-        var entry = db.Entry(passage);
-        entry.Property(StoriesModuleDbContext.PassageStoryId).CurrentValue = story.Id;
-        entry.State = EntityState.Added;
+        var entry = db.Passages.Add(passage);
         try
         {
             // One SaveChanges is one transaction: the story is only updated if the passage is stored.

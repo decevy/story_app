@@ -13,9 +13,6 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
     /// <summary>The shadow foreign key from a writer to its story; the domain's writer doesn't know its story.</summary>
     private const string WriterStoryId = "StoryId";
 
-    /// <summary>The shadow foreign key from a passage to its story; the domain's passage doesn't know its story.</summary>
-    internal const string PassageStoryId = "StoryId";
-
     /// <summary>The unique index on a passage's story and number, named so a violation of it can be recognized.</summary>
     internal const string PassageNumberIndex = "ix_passages_story_id_number";
 
@@ -67,6 +64,7 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
         {
             passage.ToTable("passages");
             passage.Property(p => p.Id).ValueGeneratedNever();
+            passage.Property(p => p.StoryId);
             passage.Property(p => p.Number);
             passage.Property(p => p.WriterId);
             passage.Property(p => p.SeamBefore);
@@ -83,9 +81,9 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
             });
             // The story doesn't hold its passages, so the relationship has no navigation on either side.
             passage.HasOne<Story>().WithMany()
-                .HasForeignKey(PassageStoryId).IsRequired().OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(p => p.StoryId).IsRequired().OnDelete(DeleteBehavior.Cascade);
             // One passage per place in the story: a second save from the same loaded story is stopped here.
-            passage.HasIndex(PassageStoryId, nameof(Passage.Number)).IsUnique().HasDatabaseName(PassageNumberIndex);
+            passage.HasIndex(p => new { p.StoryId, p.Number }).IsUnique().HasDatabaseName(PassageNumberIndex);
             // The writer is one of the story's writers; the domain checks that, the key keeps it a real writer.
             passage.HasOne<Writer>().WithMany()
                 .HasForeignKey(p => p.WriterId).IsRequired().OnDelete(DeleteBehavior.NoAction);

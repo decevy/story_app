@@ -13,8 +13,8 @@ using StoryApp.Modules.Stories.Infrastructure;
 namespace StoryApp.Modules.Stories.Infrastructure.Migrations;
 
 [DbContext(typeof(StoriesModuleDbContext))]
-[Migration("20261210202010_AddPassages")]
-partial class _20261210202010_AddPassages
+[Migration("20261210210643_AddPassages")]
+partial class _20261210210643_AddPassages
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

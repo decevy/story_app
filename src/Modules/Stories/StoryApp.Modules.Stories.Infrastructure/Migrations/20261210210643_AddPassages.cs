@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace StoryApp.Modules.Stories.Infrastructure.Migrations;
 
 /// <inheritdoc />
-public partial class _20261210202010_AddPassages : Migration
+public partial class _20261210210643_AddPassages : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -17,10 +17,10 @@ public partial class _20261210202010_AddPassages : Migration
             columns: table => new
             {
                 id = table.Column<Guid>(type: "uuid", nullable: false),
+                story_id = table.Column<Guid>(type: "uuid", nullable: false),
                 number = table.Column<int>(type: "integer", nullable: false),
                 writer_id = table.Column<Guid>(type: "uuid", nullable: false),
                 seam_before = table.Column<string>(type: "text", nullable: false),
-                story_id = table.Column<Guid>(type: "uuid", nullable: false),
                 segments = table.Column<string>(type: "jsonb", nullable: false)
             },
             constraints: table =>

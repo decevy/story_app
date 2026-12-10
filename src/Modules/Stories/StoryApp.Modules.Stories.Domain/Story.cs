@@ -97,7 +97,7 @@ public sealed class Story
             ? seamBefore ?? seamAfterLast
             : Seam.Chapter;
 
-        var passage = Passage.Create(PassageCount + 1, writerId, seam, segmentsCopy);
+        var passage = Passage.Create(Id, PassageCount + 1, writerId, seam, segmentsCopy);
         PassageCount = passage.Number;
         SeamAfterLastPassage = passage.SeamAfter;
         return passage;

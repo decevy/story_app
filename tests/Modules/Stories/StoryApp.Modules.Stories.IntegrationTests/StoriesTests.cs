@@ -148,7 +148,7 @@ public sealed class StoriesTests(HostFactory factory)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<StoriesModuleDbContext>();
-        return await db.Passages.CountAsync(p => EF.Property<StoryId>(p, StoriesModuleDbContext.PassageStoryId) == storyId, Ct);
+        return await db.Passages.CountAsync(p => p.StoryId == storyId, Ct);
     }
 
     /// <summary>Loads the story in a fresh scope, so it comes from the database and not from a tracked copy.</summary>
