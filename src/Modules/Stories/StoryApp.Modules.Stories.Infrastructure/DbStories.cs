@@ -35,7 +35,7 @@ internal sealed class DbStories(StoriesModuleDbContext db) : IStories
         catch (DbUpdateException e) when (e.InnerException is PostgresException
         {
             SqlState: PostgresErrorCodes.UniqueViolation,
-            ConstraintName: StoriesModuleDbContext.PassageNumberIndex,
+            ConstraintName: StoriesModuleDbContext.PassageNumberIndexName,
         })
         {
             // Another save from the same loaded story was first and nothing was saved. The story in memory is now behind,

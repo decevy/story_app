@@ -51,12 +51,13 @@ public sealed class Story
         DomainException.ThrowIf(userIds.Count == 0, "A story needs at least one human writer.");
         DomainException.ThrowIf(userIds.Count != userIds.Distinct().Count(), "A user can be a writer in a story only once.");
 
+        var story = new Story(StoryId.New(), title);
         foreach (var (position, writer) in writersCopy.Index())
         {
+            writer.StoryId = story.Id;
             writer.Position = position;
         }
 
-        var story = new Story(StoryId.New(), title);
         story._writers.AddRange(writersCopy);
         return story;
     }

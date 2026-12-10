@@ -10,14 +10,14 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
 {
     public const string Schema = "stories";
 
-    /// <summary>The shadow foreign key from a writer to its story; the domain's writer doesn't know its story.</summary>
-    private const string WriterStoryId = "StoryId";
-
     /// <summary>The unique index on a passage's story and number, named so a violation of it can be recognized.</summary>
-    internal const string PassageNumberIndex = "ix_passages_story_id_number";
+    internal const string PassageNumberIndexName = "ix_passages_story_id_number";
 
-    /// <summary>The field behind <see cref="Passage.Segments"/>.</summary>
-    private const string PassageSegments = "_segments";
+    /// <summary>
+    /// The private field behind <see cref="Passage.Segments"/>, which <c>nameof</c> cannot reach from here.
+    /// If the field is renamed, building the model fails at startup, so every integration test shows it.
+    /// </summary>
+    private const string PassageSegmentsField = "_segments";
 
     public DbSet<Story> Stories => Set<Story>();
 
@@ -54,10 +54,9 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
             // No foreign key to Identity's users (ADR-0002): a writer's user_id is only a copy of the id.
             writer.Property(w => w.UserId);
             writer.Property(w => w.Position);
-            // A writer belongs to one story, but the domain's writer doesn't know which: story_id is a shadow foreign key.
             writer.HasOne<Story>().WithMany(s => s.Writers)
-                .HasForeignKey(WriterStoryId).IsRequired().OnDelete(DeleteBehavior.Cascade);
-            writer.HasIndex(WriterStoryId, nameof(Writer.Position)).IsUnique();
+                .HasForeignKey(w => w.StoryId).IsRequired().OnDelete(DeleteBehavior.Cascade);
+            writer.HasIndex(w => new { w.StoryId, w.Position }).IsUnique();
         });
 
         modelBuilder.Entity<Passage>(passage =>
@@ -72,7 +71,7 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
             // Segments are always read and written with their passage, so they are a jsonb column, not a table.
             // A complex collection must be an IList<T>, so the list behind the read-only Segments is mapped instead.
             passage.Ignore(p => p.Segments);
-            passage.ComplexCollection<List<Segment>, Segment>(PassageSegments, segments =>
+            passage.ComplexCollection<List<Segment>, Segment>(PassageSegmentsField, segments =>
             {
                 segments.ToJson("segments");
                 // The snake_case naming convention covers columns, not JSON keys, so they are named here.
@@ -83,7 +82,7 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
             passage.HasOne<Story>().WithMany()
                 .HasForeignKey(p => p.StoryId).IsRequired().OnDelete(DeleteBehavior.Cascade);
             // One passage per place in the story: a second save from the same loaded story is stopped here.
-            passage.HasIndex(p => new { p.StoryId, p.Number }).IsUnique().HasDatabaseName(PassageNumberIndex);
+            passage.HasIndex(p => new { p.StoryId, p.Number }).IsUnique().HasDatabaseName(PassageNumberIndexName);
             // The writer is one of the story's writers; the domain checks that, the key keeps it a real writer.
             passage.HasOne<Writer>().WithMany()
                 .HasForeignKey(p => p.WriterId).IsRequired().OnDelete(DeleteBehavior.NoAction);

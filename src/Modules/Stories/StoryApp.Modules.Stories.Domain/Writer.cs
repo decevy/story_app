@@ -15,6 +15,9 @@ public sealed class Writer
 
     public WriterId Id { get; }
 
+    /// <summary>The story this writer belongs to. Set by <see cref="Story.Create"/>.</summary>
+    public StoryId StoryId { get; internal set; }
+
     public WriterKind Kind { get; }
 
     /// <summary>The Identity user behind a human writer; <c>null</c> for the AI.</summary>

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace StoryApp.Modules.Stories.Infrastructure.Migrations;
 
 /// <inheritdoc />
-public partial class _20261210210643_AddPassages : Migration
+public partial class _20261210213133_AddPassages : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
