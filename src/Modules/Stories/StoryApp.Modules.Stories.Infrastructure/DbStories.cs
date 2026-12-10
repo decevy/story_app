@@ -9,9 +9,9 @@ internal sealed class DbStories(StoriesModuleDbContext db) : IStories
     public async Task AddAsync(Story story, CancellationToken cancellationToken)
     {
         db.Stories.Add(story);
-        for (var position = 0; position < story.Writers.Count; position++)
+        foreach (var (position, writer) in story.Writers.Index())
         {
-            db.Entry(story.Writers[position]).Property(StoriesModuleDbContext.WriterPosition).CurrentValue = position;
+            db.Entry(writer).Property(StoriesModuleDbContext.WriterPosition).CurrentValue = position;
         }
 
         await db.SaveChangesAsync(cancellationToken);
