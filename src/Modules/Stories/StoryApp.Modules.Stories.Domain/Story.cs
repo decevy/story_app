@@ -1,3 +1,5 @@
+using StoryApp.Common.Domain;
+
 namespace StoryApp.Modules.Stories.Domain;
 
 /// <summary>
@@ -45,11 +47,13 @@ public sealed class Story
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
 
         Writer[] writersCopy = [.. writers];
-        DomainException.ThrowIf(writersCopy.Count(w => w.Kind == WriterKind.Ai) > 1, "A story can have at most one AI writer.");
+        DomainException.ThrowIf(
+            writersCopy.Count(w => w.Kind == WriterKind.Ai) > 1, StoriesCodes.TooManyAiWriters, "A story can have at most one AI writer.");
 
         var userIds = writersCopy.Where(w => w.UserId is not null).Select(w => w.UserId).ToList();
-        DomainException.ThrowIf(userIds.Count == 0, "A story needs at least one human writer.");
-        DomainException.ThrowIf(userIds.Count != userIds.Distinct().Count(), "A user can be a writer in a story only once.");
+        DomainException.ThrowIf(userIds.Count == 0, StoriesCodes.NoHumanWriter, "A story needs at least one human writer.");
+        DomainException.ThrowIf(
+            userIds.Count != userIds.Distinct().Count(), StoriesCodes.UserAlreadyWriter, "A user can be a writer in a story only once.");
 
         var story = new Story(StoryId.New(), title);
         foreach (var (position, writer) in writersCopy.Index())
@@ -78,8 +82,8 @@ public sealed class Story
     /// </exception>
     public Passage WritePassage(WriterId writerId, Seam? seamBefore, IEnumerable<Segment> segments)
     {
-        DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), "This writer is not in this story.");
-        DomainException.ThrowIf(CurrentWriter.Id != writerId, "It is not this writer's turn.");
+        DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), StoriesCodes.WriterNotInStory, "This writer is not in this story.");
+        DomainException.ThrowIf(CurrentWriter.Id != writerId, StoriesCodes.NotYourTurn, "It is not this writer's turn.");
 
         // The API checks the shape of the input, so an unknown seam here is a bug, whatever the story's state.
         if (seamBefore is { } given && !Enum.IsDefined(given))
@@ -88,10 +92,12 @@ public sealed class Story
         Segment[] segmentsCopy = [.. segments];
         DomainException.ThrowIf(
             segmentsCopy.SkipLast(1).Any(s => s.SeamAfter == Seam.Chapter),
+            StoriesCodes.ChapterInsidePassage,
             "A chapter can only start between passages, not inside one.");
 
         DomainException.ThrowIf(
             SeamAfterLastPassage == Seam.Chapter && seamBefore is not null and not Seam.Chapter,
+            StoriesCodes.ChapterEndingOverridden,
             "The previous passage ended the chapter, so this passage must open a new one.");
 
         var seam = SeamAfterLastPassage is { } seamAfterLast

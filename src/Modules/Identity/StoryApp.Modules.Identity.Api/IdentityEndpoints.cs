@@ -111,8 +111,7 @@ public static class IdentityEndpoints
     private static async Task<Results<Ok<MeResponse>, ProblemHttpResult>> GetMeAsync(
         ClaimsPrincipal user, UserService users, CancellationToken cancellationToken)
     {
-        // A valid token always has a "sub"; anything else is treated like a user that no longer exists.
-        if (!Guid.TryParse(user.FindFirstValue("sub"), out var id) || id == Guid.Empty)
+        if (user.GetUserId() is not { } id)
         {
             return new[] { IdentityErrors.UnknownUser }.ToProblem();
         }

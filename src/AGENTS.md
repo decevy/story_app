@@ -37,12 +37,12 @@ Each concept has its own id: a `readonly partial struct` with Vogen's `[ValueObj
 |---|---|---|
 | Malformed request | the API's validation | **400** before any service runs |
 | Expected outcome (email in use, not found, not allowed) | `ErrorOr<T>` with an `Error` from Application or Infrastructure | by `ErrorType`: Validation 400, NotFound 404, Conflict 409, Forbidden 403 |
-| Broken domain rule | `DomainException.ThrowIf(...)` in the domain | **422** |
+| Broken domain rule | `DomainException.ThrowIf(condition, code, message)` in the domain (`Common.Domain`) | **422** |
 | Anything else, including `ArgumentException` from below the API | whatever is thrown | **500**, with only a trace id |
 
 - In a domain method, check the shape of the input (`ArgumentException`) before any domain rule, so the same bad input always gets the same answer.
 - A library exception that stands for an expected outcome (a unique violation when two registrations race) is caught in Infrastructure and returned as an `Error`.
-- Each module defines its errors in one place, with a stable code `<module>.<snake_case>` (`identity.email_in_use`) and an English description. Codes are a contract with the frontend: never rename them.
+- Each module defines its errors in one place, with a stable code `<module>.<snake_case>` (`identity.email_in_use`) and an English description. A module with a domain keeps all its codes as constants in one `<Module>Codes` class in its Domain, each named after its code (`StoriesCodes.NotYourTurn`), so domain rules and Application errors share them. Codes are a contract with the frontend: never rename them; tests assert them as literal strings, so a rename fails a test.
 
 ## Endpoints
 
