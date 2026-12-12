@@ -42,7 +42,7 @@ Someone reading a story. For now only its writers can read it.
 A numbered part of a story, with an optional title that any writer may set or change. It runs from one chapter seam to the next, so it is never empty and a passage lies entirely within one chapter.
 
 **Passage**:
-What one writer writes in one turn. Readers never see which writer wrote which passage.
+What one writer writes in one turn. Readers can see which writer wrote which passage.
 _Avoid_: Message, beat, post
 
 **Segment**:
