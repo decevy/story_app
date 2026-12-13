@@ -33,7 +33,15 @@ public sealed record WriterResponse(WriterId Id, WriterKind Kind, bool IsYou);
 /// <param name="WriterId">The writer who wrote the passage.</param>
 /// <param name="SeamBefore">How the passage joins the one before.</param>
 /// <param name="Segments">The passage's text, in order.</param>
-public sealed record PassageResponse(int Number, WriterId WriterId, Seam SeamBefore, IReadOnlyList<SegmentResponse> Segments);
+public sealed record PassageResponse(int Number, WriterId WriterId, Seam SeamBefore, IReadOnlyList<SegmentResponse> Segments)
+{
+    /// <summary>The passage as every reader of the story sees it.</summary>
+    public static PassageResponse From(Passage passage) => new(
+        passage.Number,
+        passage.WriterId,
+        passage.SeamBefore,
+        [.. passage.Segments.Select(segment => new SegmentResponse(segment.Text, segment.SeamAfter))]);
+}
 
 /// <param name="Text">A piece of the passage's text.</param>
 /// <param name="SeamAfter">How the text continues after it.</param>

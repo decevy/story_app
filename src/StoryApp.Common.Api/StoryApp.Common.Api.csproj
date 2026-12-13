@@ -8,4 +8,8 @@
     <PackageReference Include="ErrorOr" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\StoryApp.Common.Domain\StoryApp.Common.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

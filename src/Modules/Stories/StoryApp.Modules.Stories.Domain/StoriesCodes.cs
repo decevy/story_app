@@ -6,6 +6,9 @@ namespace StoryApp.Modules.Stories.Domain;
 /// </summary>
 public static class StoriesCodes
 {
+    // Which stories a user can see.
+    public const string StoryNotFound = "stories.story_not_found";
+
     // Who may write in a story.
     public const string TooManyAiWriters = "stories.too_many_ai_writers";
     public const string NoHumanWriter = "stories.no_human_writer";

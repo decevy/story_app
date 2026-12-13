@@ -16,6 +16,7 @@
     <ProjectReference Include="..\Modules\Stories\StoryApp.Modules.Stories.Api\StoryApp.Modules.Stories.Api.csproj" />
     <ProjectReference Include="..\Modules\Stories\StoryApp.Modules.Stories.Application\StoryApp.Modules.Stories.Application.csproj" />
     <ProjectReference Include="..\Modules\Stories\StoryApp.Modules.Stories.Infrastructure\StoryApp.Modules.Stories.Infrastructure.csproj" />
+    <ProjectReference Include="..\StoryApp.Common.Api\StoryApp.Common.Api.csproj" />
     <ProjectReference Include="..\StoryApp.Common.Infrastructure\StoryApp.Common.Infrastructure.csproj" />
   </ItemGroup>
 

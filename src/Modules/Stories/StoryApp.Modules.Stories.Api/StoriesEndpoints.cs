@@ -21,6 +21,12 @@ public static class StoriesEndpoints
         stories.MapPost("/", StartAsync)
             .ProducesValidationProblem();
 
+        stories.MapPost("/{id}/passages", WritePassageAsync)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
         return endpoints;
     }
 
@@ -31,6 +37,20 @@ public static class StoriesEndpoints
         var story = await stories.StartAsync(userId, request.Title, cancellationToken);
 
         return TypedResults.Created($"/api/stories/{story.Id}", StoryResponse.WithoutPassages(story, userId));
+    }
+
+    // No Location header yet: there is no endpoint to fetch a single passage.
+    private static async Task<Results<Created<PassageResponse>, ProblemHttpResult>> WritePassageAsync(
+        StoryId id, WritePassageRequest request, ClaimsPrincipal user, StoryService stories, CancellationToken cancellationToken)
+    {
+        Segment[] segments = [.. request.Segments.Select(segment => new Segment(segment.Text, segment.SeamAfter!.Value))];
+        var result = await stories.WritePassageAsync(CurrentUserId(user), id, request.SeamBefore, segments, cancellationToken);
+        if (result.IsError)
+        {
+            return result.Errors.ToProblem();
+        }
+
+        return TypedResults.Created((string?)null, PassageResponse.From(result.Value));
     }
 
     // The host's default policy only lets valid tokens through, and a valid token always has a sub.
