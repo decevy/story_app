@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using AwesomeAssertions;
+using Microsoft.AspNetCore.Mvc;
 using StoryApp.Testing;
 using Xunit;
 
@@ -146,6 +147,22 @@ public sealed class WritePassageEndpointTests(HostFactory factory)
             PassagesUrl(story.Id), new StringContent(body, Encoding.UTF8, "application/json"), Ct);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest, malformation);
+    }
+
+    [Theory]
+    [InlineData("""{ "segments": [{ "text": "Rain." }] }""")]
+    [InlineData("""{ "segments": [{ "text": "Rain.", "seamAfter": null }] }""")]
+    public async Task WritePassage_WithoutSeamAfter_Returns400NamingTheField(string body)
+    {
+        var client = await factory.CreateSignedInClientAsync(Ct);
+        var story = await StartStoryAsync(client);
+
+        var response = await client.PostAsync(
+            PassagesUrl(story.Id), new StringContent(body, Encoding.UTF8, "application/json"), Ct);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(Ct);
+        problem!.Errors.Should().ContainKey("Segments[0].SeamAfter");
     }
 
     [Fact]

@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
 using StoryApp.Modules.Stories.Domain;
 
 namespace StoryApp.Modules.Stories.Api.Stories;
@@ -14,5 +13,10 @@ public sealed record WritePassageRequest(
 /// <param name="SeamAfter">How the text continues after it.</param>
 public sealed record SegmentRequest(
     [property: Required, MaxLength(5000)] string Text,
-    // Must be in the JSON: without it the request is rejected while it is read, instead of getting the first seam.
-    [property: JsonRequired] Seam SeamAfter);
+    // Nullable with [Required]: a plain Seam left out would quietly become Inline, and [JsonRequired] rejects it
+    // while the request is read, with a bare 400 instead of a validation error naming the field.
+    [property: Required] Seam? SeamAfter)
+{
+    // Validation has run before the endpoint does, so SeamAfter is there.
+    public Segment ToSegment() => new(Text, SeamAfter!.Value);
+}
