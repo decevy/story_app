@@ -18,6 +18,8 @@ public static class StoriesEndpoints
         var stories = endpoints.MapGroup("/api/stories")
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
+        stories.MapGet("/", ListAsync);
+
         stories.MapPost("/", StartAsync)
             .ProducesValidationProblem();
 
@@ -28,6 +30,15 @@ public static class StoriesEndpoints
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         return endpoints;
+    }
+
+    // A read goes straight to the module's query interface: a service would only pass it on.
+    private static async Task<Ok<StorySummaryResponse[]>> ListAsync(
+        ClaimsPrincipal user, IStoriesQueries queries, CancellationToken cancellationToken)
+    {
+        var stories = await queries.ListForUserAsync(CurrentUserId(user), cancellationToken);
+
+        return TypedResults.Ok(stories.Select(StorySummaryResponse.From).ToArray());
     }
 
     private static async Task<Created<StoryResponse>> StartAsync(
