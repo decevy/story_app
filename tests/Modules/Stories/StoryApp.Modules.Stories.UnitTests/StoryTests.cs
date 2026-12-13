@@ -43,17 +43,14 @@ public class StoryTests
     }
 
     [Theory]
+    [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Create_EmptyTitle_Throws(string title)
+    public void Create_NoOrBlankTitle_HasNoTitle(string? title)
     {
-        FluentActions.Invoking(() => Story.Create(title, [NewHuman()])).Should().ThrowExactly<ArgumentException>();
-    }
+        var story = Story.Create(title, [NewHuman()]);
 
-    [Fact]
-    public void Create_NullTitle_Throws()
-    {
-        FluentActions.Invoking(() => Story.Create(null!, [NewHuman()])).Should().ThrowExactly<ArgumentNullException>();
+        story.Title.Should().BeNull();
     }
 
     [Fact]

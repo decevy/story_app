@@ -17,7 +17,7 @@ _Avoid_: Display name, username
 ### Stories and turns
 
 **Story**:
-One piece of fiction written together by its writers, passage by passage.
+One piece of fiction written together by its writers, passage by passage, with an optional title that any writer may set or change.
 
 **Writer**:
 A user's or the AI's place in one story. A user who writes in three stories is three writers.

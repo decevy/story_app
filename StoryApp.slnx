@@ -12,6 +12,7 @@
     <Project Path="src/Modules/Identity/StoryApp.Modules.Identity.Infrastructure/StoryApp.Modules.Identity.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Stories/">
+    <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Api/StoryApp.Modules.Stories.Api.csproj" />
     <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Application/StoryApp.Modules.Stories.Application.csproj" />
     <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Domain/StoryApp.Modules.Stories.Domain.csproj" />
     <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Infrastructure/StoryApp.Modules.Stories.Infrastructure.csproj" />

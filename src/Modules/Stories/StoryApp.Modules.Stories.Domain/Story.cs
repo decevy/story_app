@@ -17,7 +17,7 @@ public sealed class Story
     private readonly List<Writer> _writers = [];
 
     // Without the writers, so storage can build a story the same way and add its writers itself.
-    private Story(StoryId id, string title)
+    private Story(StoryId id, string? title)
     {
         Id = id;
         Title = title;
@@ -25,7 +25,8 @@ public sealed class Story
 
     public StoryId Id { get; }
 
-    public string Title { get; }
+    /// <summary>The story's title; <see langword="null"/> while it has none, so writing can start without one.</summary>
+    public string? Title { get; }
 
     /// <summary>The writers in turn order.</summary>
     public IReadOnlyList<Writer> Writers => _writers;
@@ -39,12 +40,14 @@ public sealed class Story
     /// <summary>The writer whose turn it is: round-robin over <see cref="Writers"/>, one passage per turn.</summary>
     public Writer CurrentWriter => Writers[PassageCount % Writers.Count];
 
-    /// <summary>Starts a story. The order of <paramref name="writers"/> is the turn order.</summary>
+    /// <summary>
+    /// Starts a story. The order of <paramref name="writers"/> is the turn order. A blank
+    /// <paramref name="title"/> counts as none, so a story without a title always has <see langword="null"/>.
+    /// </summary>
     /// <exception cref="DomainException">No human writer, more than one AI writer, or a user twice.</exception>
-    public static Story Create(string title, IEnumerable<Writer> writers)
+    public static Story Create(string? title, IEnumerable<Writer> writers)
     {
-        // The API checks the shape of the input, so an empty title here is a bug.
-        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        title = string.IsNullOrWhiteSpace(title) ? null : title;
 
         Writer[] writersCopy = [.. writers];
         DomainException.ThrowIf(

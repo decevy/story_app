@@ -1,8 +1,12 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using StoryApp.Common.Infrastructure;
 using StoryApp.Host;
 using StoryApp.Modules.Identity.Api;
 using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Infrastructure;
+using StoryApp.Modules.Stories.Api;
+using StoryApp.Modules.Stories.Application;
 using StoryApp.Modules.Stories.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,12 +17,18 @@ builder.Services.AddHealthChecks();
 // expected outcomes → the status their endpoint returns, exceptions → 500.
 builder.Services.AddProblemDetails();
 
+// Enums go over the wire as snake_case text, like in the database: their names are the contract, never their numbers.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower)));
+
 builder.Services.AddJwtAuthentication();
 
 // Each module layer registers its own services; the host composes them.
 builder.Services.AddIdentityApi();
 builder.Services.AddIdentityApplication();
 builder.Services.AddIdentityInfrastructure(builder.Configuration);
+builder.Services.AddStoriesApi();
+builder.Services.AddStoriesApplication();
 builder.Services.AddStoriesInfrastructure(builder.Configuration);
 
 var app = builder.Build();
@@ -31,6 +41,7 @@ app.UseAuthorization();
 app.MapHealthChecks("/health").AllowAnonymous();
 
 app.MapIdentityEndpoints();
+app.MapStoriesEndpoints();
 
 // Only on a developer's machine: anywhere else migrating is a deliberate step, never a side effect of starting.
 if (app.Environment.IsDevelopment())
