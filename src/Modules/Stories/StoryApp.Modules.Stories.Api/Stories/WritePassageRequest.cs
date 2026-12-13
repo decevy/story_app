@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using StoryApp.Modules.Stories.Domain;
 
 namespace StoryApp.Modules.Stories.Api.Stories;
@@ -13,5 +14,5 @@ public sealed record WritePassageRequest(
 /// <param name="SeamAfter">How the text continues after it.</param>
 public sealed record SegmentRequest(
     [property: Required, MaxLength(5000)] string Text,
-    // Nullable only so that leaving it out is an error instead of the first seam.
-    [property: Required] Seam? SeamAfter);
+    // Must be in the JSON: without it the request is rejected while it is read, instead of getting the first seam.
+    [property: JsonRequired] Seam SeamAfter);

@@ -128,6 +128,7 @@ public sealed class WritePassageEndpointTests(HostFactory factory)
         { "text left out", """{ "segments": [{ "seamAfter": "paragraph" }] }""" },
         { "segment of 5001 characters", $$"""{ "segments": [{ "text": "{{new string('a', 5001)}}", "seamAfter": "paragraph" }] }""" },
         { "seam after left out", """{ "segments": [{ "text": "Rain." }] }""" },
+        { "seam after null", """{ "segments": [{ "text": "Rain.", "seamAfter": null }] }""" },
         { "unknown seam after", """{ "segments": [{ "text": "Rain.", "seamAfter": "page" }] }""" },
         { "seam after as a number", """{ "segments": [{ "text": "Rain.", "seamAfter": 7 }] }""" },
         { "unknown seam before", """{ "seamBefore": "page", "segments": [{ "text": "Rain.", "seamAfter": "paragraph" }] }""" },

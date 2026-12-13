@@ -43,7 +43,7 @@ public static class StoriesEndpoints
     private static async Task<Results<Created<PassageResponse>, ProblemHttpResult>> WritePassageAsync(
         StoryId id, WritePassageRequest request, ClaimsPrincipal user, StoryService stories, CancellationToken cancellationToken)
     {
-        Segment[] segments = [.. request.Segments.Select(segment => new Segment(segment.Text, segment.SeamAfter!.Value))];
+        Segment[] segments = [.. request.Segments.Select(segment => new Segment(segment.Text, segment.SeamAfter))];
         var result = await stories.WritePassageAsync(CurrentUserId(user), id, request.SeamBefore, segments, cancellationToken);
         if (result.IsError)
         {
