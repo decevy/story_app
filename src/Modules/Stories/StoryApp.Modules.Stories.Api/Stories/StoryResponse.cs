@@ -1,3 +1,4 @@
+using StoryApp.Modules.Stories.Application;
 using StoryApp.Modules.Stories.Domain;
 
 namespace StoryApp.Modules.Stories.Api.Stories;
@@ -22,6 +23,14 @@ public sealed record StoryResponse(
         story.CurrentWriter.UserId == userId,
         [.. story.Writers.Select(writer => new WriterResponse(writer.Id, writer.Kind, writer.UserId == userId))],
         []);
+
+    /// <summary>The story as its reader sees it, with its passages.</summary>
+    public static StoryResponse From(StoryDetail story) => new(
+        story.Id,
+        story.Title,
+        story.IsYourTurn,
+        [.. story.Writers.Select(writer => new WriterResponse(writer.Id, writer.Kind, writer.IsYou))],
+        [.. story.Passages.Select(PassageResponse.From)]);
 }
 
 /// <param name="Id">The writer's id, as passages refer to it.</param>
@@ -40,9 +49,20 @@ public sealed record PassageResponse(int Number, WriterId WriterId, Seam SeamBef
         passage.Number,
         passage.WriterId,
         passage.SeamBefore,
-        [.. passage.Segments.Select(segment => new SegmentResponse(segment.Text, segment.SeamAfter))]);
+        [.. passage.Segments.Select(SegmentResponse.From)]);
+
+    /// <inheritdoc cref="From(Passage)"/>
+    public static PassageResponse From(PassageDetail passage) => new(
+        passage.Number,
+        passage.WriterId,
+        passage.SeamBefore,
+        [.. passage.Segments.Select(SegmentResponse.From)]);
 }
 
 /// <param name="Text">A piece of the passage's text.</param>
 /// <param name="SeamAfter">How the text continues after it.</param>
-public sealed record SegmentResponse(string Text, Seam SeamAfter);
+public sealed record SegmentResponse(string Text, Seam SeamAfter)
+{
+    /// <summary>The segment as every reader of the story sees it.</summary>
+    public static SegmentResponse From(Segment segment) => new(segment.Text, segment.SeamAfter);
+}

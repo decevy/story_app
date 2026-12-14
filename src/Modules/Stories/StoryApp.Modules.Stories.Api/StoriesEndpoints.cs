@@ -20,6 +20,9 @@ public static class StoriesEndpoints
 
         stories.MapGet("/", ListAsync);
 
+        stories.MapGet("/{id}", GetAsync)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         stories.MapPost("/", StartAsync)
             .ProducesValidationProblem();
 
@@ -39,6 +42,18 @@ public static class StoriesEndpoints
         var stories = await queries.ListForUserAsync(CurrentUserId(user), cancellationToken);
 
         return TypedResults.Ok(stories.Select(StorySummaryResponse.From).ToArray());
+    }
+
+    private static async Task<Results<Ok<StoryResponse>, ProblemHttpResult>> GetAsync(
+        StoryId id, ClaimsPrincipal user, IStoriesQueries queries, CancellationToken cancellationToken)
+    {
+        var story = await queries.GetForUserAsync(CurrentUserId(user), id, cancellationToken);
+        if (story.IsError)
+        {
+            return story.Errors.ToProblem();
+        }
+
+        return TypedResults.Ok(StoryResponse.From(story.Value));
     }
 
     private static async Task<Created<StoryResponse>> StartAsync(

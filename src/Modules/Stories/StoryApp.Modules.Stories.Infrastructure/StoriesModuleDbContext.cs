@@ -17,7 +17,7 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
     /// The private field behind <see cref="Passage.Segments"/>, which <c>nameof</c> cannot reach from here.
     /// If the field is renamed, building the model fails at startup, so every integration test shows it.
     /// </summary>
-    private const string PassageSegmentsField = "_segments";
+    internal const string PassageSegmentsField = "_segments";
 
     public DbSet<Story> Stories => Set<Story>();
 

@@ -24,6 +24,21 @@ public sealed class ListStoriesEndpointTests(HostFactory factory)
     }
 
     [Fact]
+    public async Task ListStories_AfterWritingPassage1_IsNotYourTurn()
+    {
+        var client = await factory.CreateSignedInClientAsync(Ct);
+        var started = await StartAsync(client, "The Lighthouse Keeper");
+        var written = await client.PostAsJsonAsync(
+            $"/api/stories/{started}/passages", new { segments = new[] { new { text = "Rain.", seamAfter = "paragraph" } } }, Ct);
+        written.EnsureSuccessStatusCode();
+
+        var stories = await client.GetFromJsonAsync<StoryBody[]>("/api/stories", Ct);
+
+        // Without an AI writer yet (DEC-131), the turn stays with the AI after passage 1.
+        stories.Should().Equal(new StoryBody(started, "The Lighthouse Keeper", IsYourTurn: false));
+    }
+
+    [Fact]
     public async Task ListStories_AnotherUserStartedOne_LeavesItOut()
     {
         var client = await factory.CreateSignedInClientAsync(Ct);
