@@ -1,3 +1,4 @@
+using System.Data;
 using System.Linq.Expressions;
 using ErrorOr;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,11 @@ internal sealed class DbStoriesQueries(StoriesModuleDbContext db) : IStoriesQuer
 
     public async Task<ErrorOr<StoryDetail>> GetForUserAsync(UserId userId, StoryId storyId, CancellationToken cancellationToken)
     {
+        // Three queries, one answer: under RepeatableRead PostgreSQL gives them all the snapshot of the first, so a
+        // passage saved in between is either in the passages and in IsYourTurn, or in neither. Nothing is locked, and
+        // a transaction that only reads never fails to serialize; disposing it rolls back, which changes nothing.
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
+
         var story = await StoriesOf(userId)
             .Where(story => story.Id == storyId)
             .Select(SummaryFor(userId))
