@@ -27,10 +27,11 @@ internal sealed class DbStoriesQueries(StoriesModuleDbContext db) : IStoriesQuer
             return StoriesErrors.StoryNotFound;
         }
 
-        var writers = await db.Stories
+        // Writers belong to the Story aggregate, so the context has no Writers property; Set<Writer>() reads them
+        // straight from their table, without joining stories.
+        var writers = await db.Set<Writer>()
             .AsNoTracking()
-            .Where(s => s.Id == storyId)
-            .SelectMany(s => s.Writers)
+            .Where(writer => writer.StoryId == storyId)
             .OrderBy(writer => writer.Position)
             .Select(writer => new WriterDetail(writer.Id, writer.Kind, writer.UserId == userId))
             .ToListAsync(cancellationToken);
