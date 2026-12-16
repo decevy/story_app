@@ -17,7 +17,7 @@ partial class StoriesModuleDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210213133_AddPassages";
+    public override string LastMigrationId => "20261213104408_MakeStoryTitleOptional";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -97,7 +97,6 @@ partial class StoriesModuleDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("seam_after_last_passage");
 
                 b.Property<string>("Title")
-                    .IsRequired()
                     .HasColumnType("text")
                     .HasColumnName("title");
 

@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/StoryApp.Common.Api/StoryApp.Common.Api.csproj" />
+    <Project Path="src/StoryApp.Common.Domain/StoryApp.Common.Domain.csproj" />
     <Project Path="src/StoryApp.Common.Infrastructure/StoryApp.Common.Infrastructure.csproj" />
     <Project Path="src/StoryApp.Host/StoryApp.Host.csproj" />
   </Folder>
@@ -11,11 +12,13 @@
     <Project Path="src/Modules/Identity/StoryApp.Modules.Identity.Infrastructure/StoryApp.Modules.Identity.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Stories/">
+    <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Api/StoryApp.Modules.Stories.Api.csproj" />
     <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Application/StoryApp.Modules.Stories.Application.csproj" />
     <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Domain/StoryApp.Modules.Stories.Domain.csproj" />
     <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Infrastructure/StoryApp.Modules.Stories.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/StoryApp.Common.UnitTests/StoryApp.Common.UnitTests.csproj" />
     <Project Path="tests/StoryApp.Host.Tests/StoryApp.Host.Tests.csproj" />
     <Project Path="tests/StoryApp.Testing/StoryApp.Testing.csproj" />
   </Folder>

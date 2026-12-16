@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using StoryApp.Common.Domain;
 using StoryApp.Modules.Stories.Domain;
 using Xunit;
 
@@ -42,29 +43,28 @@ public class StoryTests
     }
 
     [Theory]
+    [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public void Create_EmptyTitle_Throws(string title)
+    public void Create_NoOrBlankTitle_HasNoTitle(string? title)
     {
-        FluentActions.Invoking(() => Story.Create(title, [NewHuman()])).Should().ThrowExactly<ArgumentException>();
-    }
+        var story = Story.Create(title, [NewHuman()]);
 
-    [Fact]
-    public void Create_NullTitle_Throws()
-    {
-        FluentActions.Invoking(() => Story.Create(null!, [NewHuman()])).Should().ThrowExactly<ArgumentNullException>();
+        story.Title.Should().BeNull();
     }
 
     [Fact]
     public void Create_NoWriters_Throws()
     {
-        FluentActions.Invoking(() => Story.Create("The Lighthouse", [])).Should().ThrowExactly<DomainException>();
+        FluentActions.Invoking(() => Story.Create("The Lighthouse", []))
+            .Should().ThrowExactly<DomainException>().Where(e => e.Code == "stories.no_human_writer");
     }
 
     [Fact]
     public void Create_OnlyAiWriter_Throws()
     {
-        FluentActions.Invoking(() => Story.Create("The Lighthouse", [Writer.ForAi()])).Should().ThrowExactly<DomainException>();
+        FluentActions.Invoking(() => Story.Create("The Lighthouse", [Writer.ForAi()]))
+            .Should().ThrowExactly<DomainException>().Where(e => e.Code == "stories.no_human_writer");
     }
 
     [Fact]
@@ -73,14 +73,14 @@ public class StoryTests
         var userId = UserId.From(Guid.CreateVersion7());
 
         FluentActions.Invoking(() => Story.Create("The Lighthouse", [Writer.ForUser(userId), Writer.ForUser(userId)]))
-            .Should().ThrowExactly<DomainException>();
+            .Should().ThrowExactly<DomainException>().Where(e => e.Code == "stories.user_already_writer");
     }
 
     [Fact]
     public void Create_TwoAiWriters_Throws()
     {
         FluentActions.Invoking(() => Story.Create("The Lighthouse", [Writer.ForAi(), Writer.ForAi()]))
-            .Should().ThrowExactly<DomainException>();
+            .Should().ThrowExactly<DomainException>().Where(e => e.Code == "stories.too_many_ai_writers");
     }
 
     [Fact]

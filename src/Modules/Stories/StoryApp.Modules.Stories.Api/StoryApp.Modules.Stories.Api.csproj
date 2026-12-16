@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\StoryApp.Common.Api\StoryApp.Common.Api.csproj" />
+    <ProjectReference Include="..\StoryApp.Modules.Stories.Application\StoryApp.Modules.Stories.Application.csproj" />
+  </ItemGroup>
+
+</Project>

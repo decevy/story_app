@@ -1,3 +1,5 @@
+using StoryApp.Common.Domain;
+
 namespace StoryApp.Modules.Stories.Domain;
 
 /// <summary>
@@ -15,7 +17,7 @@ public sealed class Story
     private readonly List<Writer> _writers = [];
 
     // Without the writers, so storage can build a story the same way and add its writers itself.
-    private Story(StoryId id, string title)
+    private Story(StoryId id, string? title)
     {
         Id = id;
         Title = title;
@@ -23,7 +25,8 @@ public sealed class Story
 
     public StoryId Id { get; }
 
-    public string Title { get; }
+    /// <summary>The story's title; <see langword="null"/> while it has none, so writing can start without one.</summary>
+    public string? Title { get; }
 
     /// <summary>The writers in turn order.</summary>
     public IReadOnlyList<Writer> Writers => _writers;
@@ -37,19 +40,23 @@ public sealed class Story
     /// <summary>The writer whose turn it is: round-robin over <see cref="Writers"/>, one passage per turn.</summary>
     public Writer CurrentWriter => Writers[PassageCount % Writers.Count];
 
-    /// <summary>Starts a story. The order of <paramref name="writers"/> is the turn order.</summary>
+    /// <summary>
+    /// Starts a story. The order of <paramref name="writers"/> is the turn order. A blank
+    /// <paramref name="title"/> counts as none, so a story without a title always has <see langword="null"/>.
+    /// </summary>
     /// <exception cref="DomainException">No human writer, more than one AI writer, or a user twice.</exception>
-    public static Story Create(string title, IEnumerable<Writer> writers)
+    public static Story Create(string? title, IEnumerable<Writer> writers)
     {
-        // The API checks the shape of the input, so an empty title here is a bug.
-        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        title = string.IsNullOrWhiteSpace(title) ? null : title;
 
         Writer[] writersCopy = [.. writers];
-        DomainException.ThrowIf(writersCopy.Count(w => w.Kind == WriterKind.Ai) > 1, "A story can have at most one AI writer.");
+        DomainException.ThrowIf(
+            writersCopy.Count(w => w.Kind == WriterKind.Ai) > 1, StoriesCodes.TooManyAiWriters, "A story can have at most one AI writer.");
 
         var userIds = writersCopy.Where(w => w.UserId is not null).Select(w => w.UserId).ToList();
-        DomainException.ThrowIf(userIds.Count == 0, "A story needs at least one human writer.");
-        DomainException.ThrowIf(userIds.Count != userIds.Distinct().Count(), "A user can be a writer in a story only once.");
+        DomainException.ThrowIf(userIds.Count == 0, StoriesCodes.NoHumanWriter, "A story needs at least one human writer.");
+        DomainException.ThrowIf(
+            userIds.Count != userIds.Distinct().Count(), StoriesCodes.UserAlreadyWriter, "A user can be a writer in a story only once.");
 
         var story = new Story(StoryId.New(), title);
         foreach (var (position, writer) in writersCopy.Index())
@@ -78,20 +85,26 @@ public sealed class Story
     /// </exception>
     public Passage WritePassage(WriterId writerId, Seam? seamBefore, IEnumerable<Segment> segments)
     {
-        DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), "This writer is not in this story.");
-        DomainException.ThrowIf(CurrentWriter.Id != writerId, "It is not this writer's turn.");
-
-        // The API checks the shape of the input, so an unknown seam here is a bug, whatever the story's state.
+        // The shape of the input first, so the same bad input always gets the same answer, whatever the story's state.
+        // The API checks it already, so failing here is a bug.
         if (seamBefore is { } given && !Enum.IsDefined(given))
             throw new ArgumentOutOfRangeException(nameof(seamBefore), seamBefore, "Unknown seam.");
 
         Segment[] segmentsCopy = [.. segments];
+        if (segmentsCopy.Length == 0)
+            throw new ArgumentException("A passage needs at least one segment.", nameof(segments));
+
+        DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), StoriesCodes.WriterNotInStory, "This writer is not in this story.");
+        DomainException.ThrowIf(CurrentWriter.Id != writerId, StoriesCodes.NotYourTurn, "It is not this writer's turn.");
+
         DomainException.ThrowIf(
             segmentsCopy.SkipLast(1).Any(s => s.SeamAfter == Seam.Chapter),
+            StoriesCodes.ChapterInsidePassage,
             "A chapter can only start between passages, not inside one.");
 
         DomainException.ThrowIf(
             SeamAfterLastPassage == Seam.Chapter && seamBefore is not null and not Seam.Chapter,
+            StoriesCodes.ChapterEndingOverridden,
             "The previous passage ended the chapter, so this passage must open a new one.");
 
         var seam = SeamAfterLastPassage is { } seamAfterLast

@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using ErrorOr;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using StoryApp.Common.Domain;
 using StoryApp.Modules.Stories.Application;
 using StoryApp.Modules.Stories.Domain;
 using StoryApp.Modules.Stories.Infrastructure;
@@ -61,7 +62,7 @@ public sealed class StoriesTests(HostFactory factory)
 
         found.Should().NotBeNull();
         var writeParagraph = () => found.WritePassage(second.Id, Seam.Paragraph, [new Segment("Spring came late.", Seam.Inline)]);
-        writeParagraph.Should().Throw<DomainException>();
+        writeParagraph.Should().Throw<DomainException>().Where(e => e.Code == "stories.chapter_ending_overridden");
     }
 
     [Fact]

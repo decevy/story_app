@@ -12,6 +12,7 @@ public static class DependencyInjection
         services.AddModuleDbContext<StoriesModuleDbContext>(configuration, StoriesModuleDbContext.Schema);
 
         services.AddScoped<IStories, DbStories>();
+        services.AddScoped<IStoriesQueries, DbStoriesQueries>();
 
         return services;
     }

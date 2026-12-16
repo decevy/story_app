@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using StoryApp.Common.Domain;
 using StoryApp.Modules.Stories.Domain;
 using Xunit;
 
@@ -28,7 +29,7 @@ public class StoryWritePassageTests
     public void WritePassage_OutOfTurn_ThrowsAndAddsNothing()
     {
         FluentActions.Invoking(() => _story.WritePassage(_ai.Id, Seam.Inline, Text("Too early.")))
-            .Should().ThrowExactly<DomainException>();
+            .Should().ThrowExactly<DomainException>().Where(e => e.Code == "stories.not_your_turn");
 
         _story.PassageCount.Should().Be(0);
         _story.CurrentWriter.Should().BeSameAs(_human);
@@ -73,7 +74,7 @@ public class StoryWritePassageTests
         var stranger = Writer.ForUser(UserId.From(Guid.CreateVersion7()));
 
         FluentActions.Invoking(() => _story.WritePassage(stranger.Id, Seam.Inline, Text("Hello.")))
-            .Should().ThrowExactly<DomainException>();
+            .Should().ThrowExactly<DomainException>().Where(e => e.Code == "stories.writer_not_in_story");
     }
 
     [Theory]
@@ -130,7 +131,7 @@ public class StoryWritePassageTests
         segments[chapterAt] = new Segment(segments[chapterAt].Text, Seam.Chapter);
 
         FluentActions.Invoking(() => _story.WritePassage(_human.Id, null, segments))
-            .Should().ThrowExactly<DomainException>();
+            .Should().ThrowExactly<DomainException>().Where(e => e.Code == "stories.chapter_inside_passage");
 
         _story.PassageCount.Should().Be(0);
         _story.SeamAfterLastPassage.Should().BeNull();
@@ -155,7 +156,7 @@ public class StoryWritePassageTests
         _story.WritePassage(_human.Id, null, [new Segment("The end.", Seam.Chapter)]);
 
         FluentActions.Invoking(() => _story.WritePassage(_ai.Id, seamBefore, Text("Morning came.")))
-            .Should().ThrowExactly<DomainException>();
+            .Should().ThrowExactly<DomainException>().Where(e => e.Code == "stories.chapter_ending_overridden");
 
         _story.PassageCount.Should().Be(1);
         _story.SeamAfterLastPassage.Should().Be(Seam.Chapter);
@@ -171,6 +172,24 @@ public class StoryWritePassageTests
 
         FluentActions.Invoking(() => _story.WritePassage(_ai.Id, (Seam)99, Text("Morning came.")))
             .Should().ThrowExactly<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void WritePassage_UnknownSeamBefore_ThrowsTheSameOnTurnAndOutOfTurn()
+    {
+        FluentActions.Invoking(() => _story.WritePassage(_human.Id, (Seam)99, Text("On turn.")))
+            .Should().ThrowExactly<ArgumentOutOfRangeException>();
+        FluentActions.Invoking(() => _story.WritePassage(_ai.Id, (Seam)99, Text("Out of turn.")))
+            .Should().ThrowExactly<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void WritePassage_NoSegments_ThrowsTheSameOnTurnAndOutOfTurn()
+    {
+        FluentActions.Invoking(() => _story.WritePassage(_human.Id, null, []))
+            .Should().ThrowExactly<ArgumentException>();
+        FluentActions.Invoking(() => _story.WritePassage(_ai.Id, null, []))
+            .Should().ThrowExactly<ArgumentException>();
     }
 
     [Fact]
