@@ -69,7 +69,10 @@ internal sealed class StoriesModuleDbContext(DbContextOptions<StoriesModuleDbCon
             passage.Property(p => p.SeamBefore);
             passage.Ignore(p => p.SeamAfter);
             // Segments are always read and written with their passage, so they are a jsonb column, not a table.
-            // A complex collection must be an IList<T>, so the list behind the read-only Segments is mapped instead.
+            // EF Core maps a complex collection only to a member whose type is an IList<T>, and reads it through a field of
+            // that type, so the read-only Segments cannot be mapped (dotnet/efcore#37405). The list behind it is mapped
+            // instead, which queries reach with EF.Property; the domain keeps its read-only IReadOnlyList.
+            // TODO: once dotnet/efcore#37405 ships, map p => p.Segments with HasField and drop EF.Property from DbStoriesQueries.
             passage.Ignore(p => p.Segments);
             passage.ComplexCollection<List<Segment>, Segment>(PassageSegmentsField, segments =>
             {
