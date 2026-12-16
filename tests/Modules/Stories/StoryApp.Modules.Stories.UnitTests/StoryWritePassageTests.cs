@@ -175,6 +175,24 @@ public class StoryWritePassageTests
     }
 
     [Fact]
+    public void WritePassage_UnknownSeamBefore_ThrowsTheSameOnTurnAndOutOfTurn()
+    {
+        FluentActions.Invoking(() => _story.WritePassage(_human.Id, (Seam)99, Text("On turn.")))
+            .Should().ThrowExactly<ArgumentOutOfRangeException>();
+        FluentActions.Invoking(() => _story.WritePassage(_ai.Id, (Seam)99, Text("Out of turn.")))
+            .Should().ThrowExactly<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void WritePassage_NoSegments_ThrowsTheSameOnTurnAndOutOfTurn()
+    {
+        FluentActions.Invoking(() => _story.WritePassage(_human.Id, null, []))
+            .Should().ThrowExactly<ArgumentException>();
+        FluentActions.Invoking(() => _story.WritePassage(_ai.Id, null, []))
+            .Should().ThrowExactly<ArgumentException>();
+    }
+
+    [Fact]
     public void WritePassage_SingleWriter_WritesEveryTurn()
     {
         var solo = Story.Create("Diary", [_human]);

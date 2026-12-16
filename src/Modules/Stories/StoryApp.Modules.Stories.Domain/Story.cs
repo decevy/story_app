@@ -85,14 +85,18 @@ public sealed class Story
     /// </exception>
     public Passage WritePassage(WriterId writerId, Seam? seamBefore, IEnumerable<Segment> segments)
     {
-        DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), StoriesCodes.WriterNotInStory, "This writer is not in this story.");
-        DomainException.ThrowIf(CurrentWriter.Id != writerId, StoriesCodes.NotYourTurn, "It is not this writer's turn.");
-
-        // The API checks the shape of the input, so an unknown seam here is a bug, whatever the story's state.
+        // The shape of the input first, so the same bad input always gets the same answer, whatever the story's state.
+        // The API checks it already, so failing here is a bug.
         if (seamBefore is { } given && !Enum.IsDefined(given))
             throw new ArgumentOutOfRangeException(nameof(seamBefore), seamBefore, "Unknown seam.");
 
         Segment[] segmentsCopy = [.. segments];
+        if (segmentsCopy.Length == 0)
+            throw new ArgumentException("A passage needs at least one segment.", nameof(segments));
+
+        DomainException.ThrowIf(!Writers.Any(w => w.Id == writerId), StoriesCodes.WriterNotInStory, "This writer is not in this story.");
+        DomainException.ThrowIf(CurrentWriter.Id != writerId, StoriesCodes.NotYourTurn, "It is not this writer's turn.");
+
         DomainException.ThrowIf(
             segmentsCopy.SkipLast(1).Any(s => s.SeamAfter == Seam.Chapter),
             StoriesCodes.ChapterInsidePassage,
