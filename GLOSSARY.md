@@ -24,7 +24,7 @@ A user's or the AI's place in one story. A user who writes in three stories is t
 _Avoid_: Author, member, participant
 
 **AI writer**:
-The writer in a story whose passages the AI writes. A story has at most one.
+The writer in a story whose passages the AI writes. A story has at most one. It has the same freedom as any other writer, seams included.
 _Avoid_: Bot, the AI, AiWorker
 
 **Turn**:
@@ -42,7 +42,7 @@ Someone reading a story. For now only its writers can read it.
 A numbered part of a story, with an optional title that any writer may set or change. It runs from one chapter seam to the next, so it is never empty and a passage lies entirely within one chapter.
 
 **Passage**:
-What one writer writes in one turn. Readers can see which writer wrote which passage.
+What one writer writes in one turn. Readers are not told which writer wrote which passage, and neither is the AI writer.
 _Avoid_: Message, beat, post
 
 **Segment**:
