@@ -5,4 +5,8 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\StoryApp.Common.Application\StoryApp.Common.Application.csproj" />
+  </ItemGroup>
+
 </Project>

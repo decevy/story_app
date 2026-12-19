@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using StoryApp.Common.Api;
 using StoryApp.Common.Infrastructure;
+using StoryApp.Common.Infrastructure.Events;
 using StoryApp.Host;
 using StoryApp.Modules.Identity.Api;
 using StoryApp.Modules.Identity.Application;
@@ -25,6 +26,9 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false)));
 
 builder.Services.AddJwtAuthentication();
+
+// Modules announce what happened through one bus (ADR-0003): in-process until a broker replaces it.
+builder.Services.AddInProcessEventBus();
 
 // Each module layer registers its own services; the host composes them.
 builder.Services.AddIdentityApi();

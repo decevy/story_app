@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Modules talk through PublicApi interfaces and integration events on our own bus

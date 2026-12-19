@@ -1,10 +1,12 @@
 using ErrorOr;
+using StoryApp.Common.Application;
 using StoryApp.Modules.Stories.Domain;
+using StoryApp.Modules.Stories.IntegrationEvents;
 
 namespace StoryApp.Modules.Stories.Application;
 
 /// <summary>The use cases that change a story.</summary>
-public sealed class StoryService(IStories stories)
+public sealed class StoryService(IStories stories, IEventBus eventBus)
 {
     /// <summary>
     /// Starts a story with <paramref name="userId"/> and the AI writer as its writers, in that turn order,
@@ -18,7 +20,8 @@ public sealed class StoryService(IStories stories)
     }
 
     /// <summary>
-    /// Writes the next passage of story <paramref name="storyId"/> as <paramref name="userId"/>'s writer, and saves it.
+    /// Writes the next passage of story <paramref name="storyId"/> as <paramref name="userId"/>'s writer, saves it, and
+    /// publishes <see cref="PassageWritten"/> with the writer whose turn it is now.
     /// </summary>
     /// <returns>
     /// The saved passage; <see cref="StoriesErrors.StoryNotFound"/> when the user does not write in such a story,
@@ -47,6 +50,18 @@ public sealed class StoryService(IStories stories)
             return saved.Errors;
         }
 
+        // The passage is saved, so it is announced even if the writer has gone away in the meantime.
+        var next = story.CurrentWriter;
+        await eventBus.PublishAsync(
+            new PassageWritten(storyId.Value, passage.Number, next.Id.Value, ToEventKind(next.Kind)), CancellationToken.None);
+
         return passage;
     }
+
+    private static IntegrationEvents.WriterKind ToEventKind(Domain.WriterKind kind) => kind switch
+    {
+        Domain.WriterKind.Human => IntegrationEvents.WriterKind.Human,
+        Domain.WriterKind.Ai => IntegrationEvents.WriterKind.Ai,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown writer kind."),
+    };
 }
