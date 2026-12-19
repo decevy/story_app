@@ -9,7 +9,7 @@ namespace StoryApp.Common.Infrastructure.Events;
 /// Whatever goes wrong with one event or one handler is logged and skipped: the event's other handlers and the events
 /// after it are still delivered.
 /// </summary>
-internal sealed partial class EventDispatcher(InProcessEventBus bus, IServiceScopeFactory scopes, ILogger<EventDispatcher> logger)
+internal sealed class EventDispatcher(InProcessEventBus bus, IServiceScopeFactory scopes, ILogger<EventDispatcher> logger)
     : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -27,7 +27,7 @@ internal sealed partial class EventDispatcher(InProcessEventBus bus, IServiceSco
             catch (Exception exception)
             {
                 // Handlers that cannot even be created (a missing dependency) must not stop the events after this one.
-                LogDeliveryFailed(exception, delivery.Event);
+                logger.LogError(exception, "Could not deliver {Event}.", delivery.Event);
             }
         }
     }
@@ -44,14 +44,8 @@ internal sealed partial class EventDispatcher(InProcessEventBus bus, IServiceSco
             catch (Exception exception) when (exception is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
             {
                 // Whatever a handler throws, it must not keep the event from its other handlers.
-                LogHandlerFailed(exception, handler.GetType().Name, delivery.Event);
+                logger.LogError(exception, "Handler {Handler} failed on {Event}.", handler.GetType().Name, delivery.Event);
             }
         }
     }
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "Handler {Handler} failed on {Event}.")]
-    private partial void LogHandlerFailed(Exception exception, string handler, object @event);
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "Could not deliver {Event}.")]
-    private partial void LogDeliveryFailed(Exception exception, object @event);
 }
