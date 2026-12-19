@@ -1,7 +1,6 @@
+using StoryApp.Modules.Stories.Application.Contracts;
 using StoryApp.Modules.Stories.Domain;
 using StoryApp.Modules.Stories.PublicApi;
-using DomainSeam = StoryApp.Modules.Stories.Domain.Seam;
-using PublicSeam = StoryApp.Modules.Stories.PublicApi.Seam;
 
 namespace StoryApp.Modules.Stories.Application;
 
@@ -22,10 +21,10 @@ internal sealed class StoriesPublicApi(IStoriesQueries queries, StoryService sto
             // Between two passages the text continues with the seam the later one was written with.
             if (segments.Count > 0)
             {
-                segments[^1] = segments[^1] with { SeamAfter = ToPublic(passage.SeamBefore) };
+                segments[^1] = segments[^1] with { SeamAfter = ContractMapper.ToPublic(passage.SeamBefore) };
             }
 
-            segments.AddRange(passage.Segments.Select(segment => new StorySegment(segment.Text, ToPublic(segment.SeamAfter))));
+            segments.AddRange(passage.Segments.Select(segment => new StorySegment(segment.Text, ContractMapper.ToPublic(segment.SeamAfter))));
         }
 
         return new StoryContext(text.Title, text.Passages.Count, segments);
@@ -33,30 +32,12 @@ internal sealed class StoriesPublicApi(IStoriesQueries queries, StoryService sto
 
     public async Task WriteAsAiWriterAsync(Guid storyId, int passageNumber, AiPassage passage, CancellationToken cancellationToken)
     {
-        Segment[] segments = [.. passage.Segments.Select(segment => new Segment(segment.Text, ToDomain(segment.SeamAfter)))];
+        Segment[] segments = [.. passage.Segments.Select(segment => new Segment(segment.Text, ContractMapper.ToDomain(segment.SeamAfter)))];
         await stories.WriteAsAiWriterAsync(
             StoryId.From(storyId),
             passageNumber,
-            passage.SeamBefore is { } seamBefore ? ToDomain(seamBefore) : null,
+            passage.SeamBefore is { } seamBefore ? ContractMapper.ToDomain(seamBefore) : null,
             segments,
             cancellationToken);
     }
-
-    private static PublicSeam ToPublic(DomainSeam seam) => seam switch
-    {
-        DomainSeam.Inline => PublicSeam.Inline,
-        DomainSeam.Paragraph => PublicSeam.Paragraph,
-        DomainSeam.Section => PublicSeam.Section,
-        DomainSeam.Chapter => PublicSeam.Chapter,
-        _ => throw new ArgumentOutOfRangeException(nameof(seam), seam, "Unknown seam."),
-    };
-
-    private static DomainSeam ToDomain(PublicSeam seam) => seam switch
-    {
-        PublicSeam.Inline => DomainSeam.Inline,
-        PublicSeam.Paragraph => DomainSeam.Paragraph,
-        PublicSeam.Section => DomainSeam.Section,
-        PublicSeam.Chapter => DomainSeam.Chapter,
-        _ => throw new ArgumentOutOfRangeException(nameof(seam), seam, "Unknown seam."),
-    };
 }

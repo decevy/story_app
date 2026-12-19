@@ -1,5 +1,6 @@
 using ErrorOr;
 using StoryApp.Common.Application;
+using StoryApp.Modules.Stories.Application.Contracts;
 using StoryApp.Modules.Stories.Domain;
 using StoryApp.Modules.Stories.IntegrationEvents;
 
@@ -82,15 +83,8 @@ public sealed class StoryService(IStories stories, IEventBus eventBus)
         // The passage is saved, so it is announced even if the writer has gone away in the meantime.
         var next = story.CurrentWriter;
         await eventBus.PublishAsync(
-            new PassageWritten(story.Id.Value, passage.Number, next.Id.Value, ToEventKind(next.Kind)), CancellationToken.None);
+            new PassageWritten(story.Id.Value, passage.Number, next.Id.Value, ContractMapper.ToEvent(next.Kind)), CancellationToken.None);
 
         return passage;
     }
-
-    private static IntegrationEvents.WriterKind ToEventKind(Domain.WriterKind kind) => kind switch
-    {
-        Domain.WriterKind.Human => IntegrationEvents.WriterKind.Human,
-        Domain.WriterKind.Ai => IntegrationEvents.WriterKind.Ai,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown writer kind."),
-    };
 }

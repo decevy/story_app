@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <PackageReference Include="ErrorOr" />
+    <!-- A source generator only: nothing of it ships. -->
+    <PackageReference Include="Riok.Mapperly" PrivateAssets="all" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <ItemGroup>
