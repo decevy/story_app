@@ -1,6 +1,6 @@
 using Riok.Mapperly.Abstractions;
 
-namespace StoryApp.Modules.Stories.Application.Contracts;
+namespace StoryApp.Modules.Stories.Application;
 
 /// <summary>
 /// Maps the domain's types to the contracts other modules see (PublicApi, IntegrationEvents), and back. Enums map by

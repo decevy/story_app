@@ -1,6 +1,5 @@
 using ErrorOr;
 using StoryApp.Common.Application;
-using StoryApp.Modules.Stories.Application.Contracts;
 using StoryApp.Modules.Stories.Domain;
 using StoryApp.Modules.Stories.IntegrationEvents;
 
