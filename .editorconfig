@@ -90,6 +90,10 @@ dotnet_diagnostic.IDE0005.severity = warning
 # (failures), so a one-line logger.LogError reads better.
 dotnet_diagnostic.CA1848.severity = none
 
+# CA1873 asks to guard log calls below Warning with logger.IsEnabled, for the same hot-path reason; our few
+# Information lines read better as one call.
+dotnet_diagnostic.CA1873.severity = none
+
 [tests/**.cs]
 # Test names use Method_Scenario_Expected
 dotnet_diagnostic.CA1707.severity = none
