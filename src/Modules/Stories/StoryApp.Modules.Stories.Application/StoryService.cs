@@ -43,6 +43,35 @@ public sealed class StoryService(IStories stories, IEventBus eventBus)
             return StoriesErrors.NotYourTurn;
         }
 
+        return await WriteAndAnnounceAsync(story, writer, seamBefore, segments, cancellationToken);
+    }
+
+    /// <summary>
+    /// Writes passage number <paramref name="passageNumber"/> of story <paramref name="storyId"/> as its AI writer, saves
+    /// it, and publishes <see cref="PassageWritten"/>, like <see cref="WritePassageAsync"/>. Nothing is written when there
+    /// is no such story, that number is already written, or it is not the AI writer's turn.
+    /// </summary>
+    public async Task WriteAsAiWriterAsync(
+        StoryId storyId, int passageNumber, Seam? seamBefore, IReadOnlyList<Segment> segments, CancellationToken cancellationToken)
+    {
+        var story = await stories.FindAsync(storyId, cancellationToken);
+        if (story is null || story.PassageCount + 1 != passageNumber || story.CurrentWriter.Kind != Domain.WriterKind.Ai)
+        {
+            return;
+        }
+
+        var written = await WriteAndAnnounceAsync(story, story.CurrentWriter, seamBefore, segments, cancellationToken);
+        if (written.IsError && written.FirstError.Code != StoriesCodes.PassageAlreadyWritten)
+        {
+            throw new InvalidOperationException($"The AI writer's passage could not be saved: {written.FirstError.Description}");
+        }
+
+        // Otherwise saved, or another job for the same turn saved its passage first.
+    }
+
+    private async Task<ErrorOr<Passage>> WriteAndAnnounceAsync(
+        Story story, Writer writer, Seam? seamBefore, IReadOnlyList<Segment> segments, CancellationToken cancellationToken)
+    {
         var passage = story.WritePassage(writer.Id, seamBefore, segments);
         var saved = await stories.AddPassageAsync(story, passage, cancellationToken);
         if (saved.IsError)
@@ -53,7 +82,7 @@ public sealed class StoryService(IStories stories, IEventBus eventBus)
         // The passage is saved, so it is announced even if the writer has gone away in the meantime.
         var next = story.CurrentWriter;
         await eventBus.PublishAsync(
-            new PassageWritten(storyId.Value, passage.Number, next.Id.Value, ToEventKind(next.Kind)), CancellationToken.None);
+            new PassageWritten(story.Id.Value, passage.Number, next.Id.Value, ToEventKind(next.Kind)), CancellationToken.None);
 
         return passage;
     }

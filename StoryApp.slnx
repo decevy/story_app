@@ -7,6 +7,10 @@
     <Project Path="src/StoryApp.Host/StoryApp.Host.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/AiWriting/">
+    <Project Path="src/Modules/AiWriting/StoryApp.Modules.AiWriting.Application/StoryApp.Modules.AiWriting.Application.csproj" />
+    <Project Path="src/Modules/AiWriting/StoryApp.Modules.AiWriting.Infrastructure/StoryApp.Modules.AiWriting.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Identity/">
     <Project Path="src/Modules/Identity/StoryApp.Modules.Identity.Api/StoryApp.Modules.Identity.Api.csproj" />
     <Project Path="src/Modules/Identity/StoryApp.Modules.Identity.Application/StoryApp.Modules.Identity.Application.csproj" />
@@ -18,6 +22,7 @@
     <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Domain/StoryApp.Modules.Stories.Domain.csproj" />
     <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.Infrastructure/StoryApp.Modules.Stories.Infrastructure.csproj" />
     <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.IntegrationEvents/StoryApp.Modules.Stories.IntegrationEvents.csproj" />
+    <Project Path="src/Modules/Stories/StoryApp.Modules.Stories.PublicApi/StoryApp.Modules.Stories.PublicApi.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/StoryApp.Common.UnitTests/StoryApp.Common.UnitTests.csproj" />
@@ -25,6 +30,10 @@
     <Project Path="tests/StoryApp.Testing/StoryApp.Testing.csproj" />
   </Folder>
   <Folder Name="/tests/Modules/" />
+  <Folder Name="/tests/Modules/AiWriting/">
+    <Project Path="tests/Modules/AiWriting/StoryApp.Modules.AiWriting.IntegrationTests/StoryApp.Modules.AiWriting.IntegrationTests.csproj" />
+    <Project Path="tests/Modules/AiWriting/StoryApp.Modules.AiWriting.UnitTests/StoryApp.Modules.AiWriting.UnitTests.csproj" />
+  </Folder>
   <Folder Name="/tests/Modules/Identity/">
     <Project Path="tests/Modules/Identity/StoryApp.Modules.Identity.IntegrationTests/StoryApp.Modules.Identity.IntegrationTests.csproj" />
   </Folder>

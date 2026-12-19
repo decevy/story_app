@@ -7,6 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="..\StoryApp.Modules.Stories.Domain\StoryApp.Modules.Stories.Domain.csproj" />
     <ProjectReference Include="..\StoryApp.Modules.Stories.IntegrationEvents\StoryApp.Modules.Stories.IntegrationEvents.csproj" />
+    <ProjectReference Include="..\StoryApp.Modules.Stories.PublicApi\StoryApp.Modules.Stories.PublicApi.csproj" />
   </ItemGroup>
 
 </Project>

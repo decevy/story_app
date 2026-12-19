@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <PropertyGroup>
+    <!-- Secrets on a developer's machine, such as the AI provider's API key: dotnet user-secrets (see the README). -->
+    <UserSecretsId>storyapp-host</UserSecretsId>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
   </ItemGroup>
@@ -10,6 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Modules\AiWriting\StoryApp.Modules.AiWriting.Application\StoryApp.Modules.AiWriting.Application.csproj" />
+    <ProjectReference Include="..\Modules\AiWriting\StoryApp.Modules.AiWriting.Infrastructure\StoryApp.Modules.AiWriting.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\Identity\StoryApp.Modules.Identity.Api\StoryApp.Modules.Identity.Api.csproj" />
     <ProjectReference Include="..\Modules\Identity\StoryApp.Modules.Identity.Application\StoryApp.Modules.Identity.Application.csproj" />
     <ProjectReference Include="..\Modules\Identity\StoryApp.Modules.Identity.Infrastructure\StoryApp.Modules.Identity.Infrastructure.csproj" />

@@ -85,6 +85,22 @@ Whatever checks tokens (the Host, later other services) gets only the public hal
 openssl ec -pubout -in signing-key.pem   # the public key of a key saved as signing-key.pem
 ```
 
+**The AI writer's model**
+
+The AI writer calls a model through [OpenRouter](https://openrouter.ai)'s OpenAI-compatible API. The app needs two settings, and won't start without the model:
+
+- `AiWriting:Model`: the OpenRouter model id, such as `anthropic/claude-sonnet-5.5`. There is no default: choose it deliberately.
+- `AiWriting:ApiKey`: an OpenRouter API key, a secret. Give the key a credit limit in OpenRouter: that is what caps the cost. Without a key the app starts, but the AI writer cannot write.
+
+On your machine, keep both in user secrets; anywhere else, supply them as environment variables (`AiWriting__Model`, `AiWriting__ApiKey`), the key in Kubernetes from a Secret:
+
+```sh
+dotnet user-secrets --project src/StoryApp.Host set AiWriting:Model anthropic/claude-sonnet-5.5
+dotnet user-secrets --project src/StoryApp.Host set AiWriting:ApiKey <your OpenRouter key>
+```
+
+The instructions the model gets live in [`writer.md`](src/Modules/AiWriting/StoryApp.Modules.AiWriting.Application/Prompts/writer.md). The tests use a fake model, except one smoke test against the real provider: CI leaves it out, and it skips itself without a key. Run it by hand with `dotnet test --project tests/Modules/AiWriting/StoryApp.Modules.AiWriting.IntegrationTests --filter-trait "Category=Smoke"`.
+
 **Run the app**
 
 - Host: start `src/StoryApp.Host` from the IDE (F5, profile `http`), or `dotnet run --project src/StoryApp.Host`. It listens on `http://localhost:5080`.

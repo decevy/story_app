@@ -4,6 +4,8 @@ using StoryApp.Common.Api;
 using StoryApp.Common.Infrastructure;
 using StoryApp.Common.Infrastructure.Events;
 using StoryApp.Host;
+using StoryApp.Modules.AiWriting.Application;
+using StoryApp.Modules.AiWriting.Infrastructure;
 using StoryApp.Modules.Identity.Api;
 using StoryApp.Modules.Identity.Application;
 using StoryApp.Modules.Identity.Infrastructure;
@@ -37,6 +39,8 @@ builder.Services.AddIdentityInfrastructure(builder.Configuration);
 builder.Services.AddStoriesApi();
 builder.Services.AddStoriesApplication();
 builder.Services.AddStoriesInfrastructure(builder.Configuration);
+builder.Services.AddAiWritingApplication();
+builder.Services.AddAiWritingInfrastructure();
 
 var app = builder.Build();
 

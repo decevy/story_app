@@ -55,7 +55,8 @@ jobs:
 
       - run: dotnet restore StoryApp.slnx
       - run: dotnet build StoryApp.slnx --configuration Release --no-restore
-      - run: dotnet test --solution StoryApp.slnx --configuration Release --no-build
+      # Smoke tests call real external services, which cost money and need secrets: they are run by hand.
+      - run: dotnet test --solution StoryApp.slnx --configuration Release --no-build --filter-not-trait "Category=Smoke"
 
   web:
     needs: changes

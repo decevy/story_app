@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\StoryApp.Common.Application\StoryApp.Common.Application.csproj" />
+    <ProjectReference Include="..\..\Stories\StoryApp.Modules.Stories.IntegrationEvents\StoryApp.Modules.Stories.IntegrationEvents.csproj" />
+    <ProjectReference Include="..\..\Stories\StoryApp.Modules.Stories.PublicApi\StoryApp.Modules.Stories.PublicApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The owner edits the prompt as a file of its own; it travels inside the assembly. -->
+    <EmbeddedResource Include="Prompts\writer.md" LogicalName="StoryApp.Modules.AiWriting.Application.Prompts.writer.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The notation is internal; the unit tests check it directly. -->
+    <InternalsVisibleTo Include="StoryApp.Modules.AiWriting.UnitTests" />
+  </ItemGroup>
+
+</Project>

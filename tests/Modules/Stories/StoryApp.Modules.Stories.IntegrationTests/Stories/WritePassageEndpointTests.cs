@@ -65,7 +65,7 @@ public sealed class WritePassageEndpointTests(HostFactory factory)
         var story = await StartStoryAsync(client);
         (await WritePassageAsync(client, story.Id, OneParagraph(), Ct)).EnsureSuccessStatusCode();
 
-        // Without an AI writer yet (DEC-131), the turn stays with the AI after passage 1.
+        // The test host's model never answers, so the turn stays with the AI writer after passage 1.
         var response = await WritePassageAsync(client, story.Id, OneParagraph(), Ct);
 
         await ShouldBeProblemAsync(response, HttpStatusCode.Conflict, "stories.not_your_turn");

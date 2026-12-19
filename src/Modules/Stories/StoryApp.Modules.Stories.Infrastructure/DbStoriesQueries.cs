@@ -57,6 +57,30 @@ internal sealed class DbStoriesQueries(StoriesModuleDbContext db) : IStoriesQuer
         return new StoryDetail(story.Id, story.Title, story.IsYourTurn, writers, passages);
     }
 
+    public async Task<StoryText?> GetTextAsync(StoryId storyId, CancellationToken cancellationToken)
+    {
+        var story = await db.Stories
+            .AsNoTracking()
+            .Where(story => story.Id == storyId)
+            .Select(story => new { story.Title })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (story is null)
+        {
+            return null;
+        }
+
+        var passages = await db.Passages
+            .AsNoTracking()
+            .Where(passage => passage.StoryId == storyId)
+            .OrderBy(passage => passage.Number)
+            .Select(passage => new PassageText(
+                passage.SeamBefore,
+                EF.Property<List<Segment>>(passage, StoriesModuleDbContext.PassageSegmentsField)))
+            .ToListAsync(cancellationToken);
+
+        return new StoryText(story.Title, passages);
+    }
+
     // A story the user does not write in is left out like one that does not exist, so both are not found.
     private IQueryable<Story> StoriesOf(UserId userId) => db.Stories
         .AsNoTracking()
