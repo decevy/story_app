@@ -41,6 +41,8 @@ public class HostFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting($"ConnectionStrings:{ModuleDatabases.ConnectionStringName}", _postgres.GetConnectionString());
+        // Every query EF Core runs is logged at Information; in tests that poll, that buries the output that matters.
+        builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore", "Warning");
         builder.ConfigureTestServices(HeardEvents.AddTo);
 
         if (ChatClient is { } chatClient)
