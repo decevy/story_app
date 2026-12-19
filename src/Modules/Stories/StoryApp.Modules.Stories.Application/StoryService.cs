@@ -60,35 +60,19 @@ public sealed class StoryService(IStories stories, IEventBus eventBus, ILogger<S
         StoryId storyId, int passageNumber, Seam? seamBefore, IReadOnlyList<Segment> segments, CancellationToken cancellationToken)
     {
         var story = await stories.FindAsync(storyId, cancellationToken);
-        if (story is null)
+        if (story is null || story.PassageCount + 1 != passageNumber || story.CurrentWriter.Kind != Domain.WriterKind.Ai)
         {
-            logger.LogInformation("AI passage {Number} of story {StoryId} skipped: no such story.", passageNumber, storyId);
-            return;
-        }
-
-        if (story.PassageCount + 1 != passageNumber)
-        {
-            logger.LogInformation("AI passage {Number} of story {StoryId} skipped: already written.", passageNumber, storyId);
-            return;
-        }
-
-        if (story.CurrentWriter.Kind != Domain.WriterKind.Ai)
-        {
-            logger.LogInformation("AI passage {Number} of story {StoryId} skipped: not the AI's turn.", passageNumber, storyId);
+            logger.LogInformation("AI passage {Number} of story {StoryId} skipped: nothing to write.", passageNumber, storyId);
             return;
         }
 
         var written = await WriteAndAnnounceAsync(story, story.CurrentWriter, seamBefore, segments, cancellationToken);
-        if (written.IsError && written.FirstError.Code == StoriesCodes.PassageAlreadyWritten)
-        {
-            logger.LogInformation("AI passage {Number} of story {StoryId} skipped: already written.", passageNumber, storyId);
-            return;
-        }
-
-        if (written.IsError)
+        if (written.IsError && written.FirstError.Code != StoriesCodes.PassageAlreadyWritten)
         {
             throw new InvalidOperationException($"The AI writer's passage could not be saved: {written.FirstError.Description}");
         }
+
+        // Otherwise saved, or another job for the same turn saved its passage first.
     }
 
     private async Task<ErrorOr<Passage>> WriteAndAnnounceAsync(
