@@ -51,3 +51,11 @@ Each concept has its own id: a `readonly partial struct` with Vogen's `[ValueObj
 - A handler calls one service method and returns typed results listing its answers (`Results<Created<RegisterResponse>, ProblemHttpResult>`): an `Error` through `ToProblem()` from `Common.Api`, a value through `TypedResults`.
 - Request and response types are records named after the endpoint (`RegisterRequest`), validated with attributes. `AddValidation()` goes in the module's `Add<Module>Api()`, because its source generator only sees that project.
 - Declare error statuses as metadata (`ProducesValidationProblem()`, `ProducesProblem(409)`) so OpenAPI knows them.
+
+## Logging
+
+- Log what the framework doesn't: background work and decisions to skip work, at Information; caught-and-handled
+  failures at Error. Don't log and rethrow.
+- Keep it light: preferably one log call in the code as it is. Reshape code or build the message with logic only when
+  the log really needs it.
+- Structured templates (`{StoryId}`), ids and numbers only: never secrets or story text.
