@@ -26,7 +26,7 @@ public sealed class AiTurnService(IStoriesPublicApi stories, IChatClient model)
             [new ChatMessage(ChatRole.System, WriterPrompt.Text), new ChatMessage(ChatRole.User, StoryNotation.FormatContext(story))],
             cancellationToken: cancellationToken);
 
-        var passage = StoryNotation.ReadAnswer(response.Text)
+        var passage = StoryNotation.ReadAnswer(response.Text, story.Segments[^1].SeamAfter)
             ?? throw new InvalidOperationException($"The model's answer for passage {passageNumber} of story {storyId} holds no text.");
 
         // Stories checks the turn again, so a job that lost the race in the meantime writes nothing.

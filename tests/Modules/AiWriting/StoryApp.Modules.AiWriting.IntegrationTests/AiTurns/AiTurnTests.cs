@@ -53,9 +53,29 @@ public sealed class AiTurnTests(AiWritingHostFactory factory)
         last.Select(m => m.Role).Should().Equal(ChatRole.System, ChatRole.User);
         last[0].Text.Should().Contain("language of the story");
         last[1].Text.Should().Be(
-            $"Title: {story.Title}\n\n" +
+            $"Title: {story.Title}\n\n# Chapter 1\n\n" +
             "The lamp went out Footsteps sounded on the stairs.\n\n" +
-            "The keeper did not turn around. Then the stairs were quiet.");
+            "The keeper did not turn around. Then the stairs were quiet.\n\n[after: paragraph]");
+    }
+
+    [Fact]
+    public async Task WritePassage_AiAnswersWithASectionAndAChapterEnding_StoryHasThoseSeams()
+    {
+        await using var host = new ChapterEndingHost();
+        await host.InitializeAsync();
+        var client = await host.CreateSignedInClientAsync(Ct);
+        var story = await client.StartStoryAsync(Ct);
+
+        await client.WritePassageAsync(story.Id, OneSegment("The lamp went out", "paragraph"), Ct);
+        await client.WaitForPassagesAsync(story.Id, 2, s_timeout, Ct);
+        await client.WritePassageAsync(story.Id, OneSegment("Spring came.", "paragraph"), Ct);
+        var read = await client.GetStoryAsync(story.Id, Ct);
+
+        read.Passages[1].SeamBefore.Should().Be("inline");
+        read.Passages[1].Segments.Should().Equal(
+            new SegmentBody("at midnight.", "section"),
+            new SegmentBody("By morning the keeper was gone.", "chapter"));
+        read.Passages[2].SeamBefore.Should().Be("chapter");
     }
 
     [Fact]
@@ -84,4 +104,11 @@ public sealed class AiTurnTests(AiWritingHostFactory factory)
     private static object OneSegment(string text, string seamAfter) => new { segments = new[] { new { text, seamAfter } } };
 
     private sealed record Marker(Guid Id);
+
+    /// <summary>A host of its own, because the project's shared host has a model with another answer.</summary>
+    private sealed class ChapterEndingHost : HostFactory
+    {
+        protected override IChatClient? ChatClient { get; } = new FakeChatClient(
+            "at midnight.\n\n***\n\nBy morning the keeper was gone.\n\n[before: inline, after: chapter]");
+    }
 }
