@@ -148,16 +148,11 @@ public sealed class StoryNotationTests
 
     [Theory]
     [InlineData("Morning came.\n[before: inline, after: section]")]
-    [InlineData("Morning came. [before: inline, after: section]")]
     [InlineData("Morning came.\r\n\r\n[Before:Inline,After: Section ]\r\n")]
     [InlineData("Morning came.\n\n`[before: inline, after: section]`")]
     [InlineData("Morning came.\n\n**[before: inline, after: section]**")]
     [InlineData("Morning came.\n\n*[before: inline, after: section]*")]
-    [InlineData("Morning came.\n\n```\n[before: inline, after: section]\n```")]
-    [InlineData("Morning came.\n\n[before: inline,\nafter: section]")]
-    [InlineData("[before: inline, after: section]\n\nMorning came.")]
-    [InlineData("[after: paragraph]\n\nMorning came.\n\n[before: inline, after: section]")]
-    public void ReadAnswer_UntidyClosingLine_IsStillReadAndLeftOutOfTheText(string answer)
+    public void ReadAnswer_ClosingLineWithLooseSpacingOrMarkdown_IsStillReadAndLeftOutOfTheText(string answer)
     {
         var passage = StoryNotation.ReadAnswer(answer, Seam.Paragraph);
 
@@ -174,6 +169,7 @@ public sealed class StoryNotationTests
     [InlineData("Morning came.\n\n[before: section, after: chap")]
     [InlineData("Morning came.\n\n[before")]
     [InlineData("Morning came.\n\n[before section, after chapter]")]
+    [InlineData("Morning came.\n\n[before: section, after: 3]")]
     public void ReadAnswer_MissingOrUnreadableClosingLine_IsKeepAndParagraph(string answer)
     {
         var passage = StoryNotation.ReadAnswer(answer, Seam.Section);
@@ -187,13 +183,9 @@ public sealed class StoryNotationTests
     [InlineData("The keeper slept.\n\n## Hoofdstuk 3: De ochtend\n\nMorning came.")]
     [InlineData("The keeper slept.\n# Chapter 3\nMorning came.")]
     [InlineData("The keeper slept.\n\n#Chapter 3\n\nMorning came.")]
-    [InlineData("The keeper slept.\n\n**Chapter 3**\n\nMorning came.")]
-    [InlineData("The keeper slept.\n\n**# Chapter 3**\n\nMorning came.")]
     [InlineData("The keeper slept.\r\n***\r\nMorning came.")]
-    [InlineData("The keeper slept.\n\n* * *\n\nMorning came.")]
-    [InlineData("The keeper slept.\n\n---\n\nMorning came.")]
     [InlineData("The keeper slept.\n\n***\n\n# Chapter 3\n\nMorning came.")]
-    public void ReadAnswer_ChapterMarkerInsideTheTextOrUntidyMarker_IsASection(string answer)
+    public void ReadAnswer_ChapterHeadingInsideTheText_IsASection(string answer)
     {
         var passage = StoryNotation.ReadAnswer(answer, Seam.Paragraph);
 

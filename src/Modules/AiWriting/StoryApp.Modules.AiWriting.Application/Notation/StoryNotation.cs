@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using StoryApp.Modules.Stories.PublicApi;
 
 namespace StoryApp.Modules.AiWriting.Application.Notation;
@@ -10,7 +9,7 @@ namespace StoryApp.Modules.AiWriting.Application.Notation;
 /// paragraphs, a line <c>***</c> for a section, a heading per chapter, and a closing line with the seams at the edges.
 /// <c>writer.md</c> explains it to the model.
 /// </summary>
-internal static partial class StoryNotation
+internal static class StoryNotation
 {
     private const string SectionMarker = "***";
 
@@ -50,9 +49,9 @@ internal static partial class StoryNotation
     /// stays inside its paragraph, as a space.
     /// </summary>
     /// <remarks>
-    /// Mistakes in the notation are put right, so they never fail the turn: without a readable closing line the passage
-    /// keeps the seam before and ends in a paragraph, a chapter heading inside the text becomes a section, and markers at
-    /// the edges give way to the closing line.
+    /// Mistakes in the notation are put right, so they never fail the turn: a last line that starts with <c>[</c> is the
+    /// closing line, and when it cannot be read the passage keeps the seam before and ends in a paragraph. A chapter
+    /// heading inside the text becomes a section, and markers at the edges give way to the closing line.
     /// </remarks>
     /// <param name="answer">What the model wrote.</param>
     /// <param name="seamAfterStory">
@@ -62,55 +61,74 @@ internal static partial class StoryNotation
     /// <returns>The passage; <see langword="null"/> when the answer holds no text.</returns>
     public static AiPassage? ReadAnswer(string answer, Seam seamAfterStory)
     {
-        var closingLine = ReadableClosingLine().Match(ClosingLine().Matches(answer).LastOrDefault()?.Value ?? "");
-        var text = SectionOrChapterLine().Replace(CodeFence().Replace(ClosingLine().Replace(answer, ""), ""), $"\n\n{SectionMarker}\n\n");
-
-        List<StorySegment> segments = [];
-        foreach (var block in BlankLine().Split(text).Select(block => LineBreak().Replace(block.Trim(), " ")))
+        var lines = answer.ReplaceLineEndings("\n").TrimEnd().Split('\n').Select(line => line.Trim()).ToList();
+        (Seam? Before, Seam After) seams = (null, Seam.Paragraph);
+        var lastLine = lines[^1].Trim('*', '_', '`');
+        if (lastLine.StartsWith('['))
         {
-            if (block == SectionMarker)
-            {
-                if (segments.Count > 0)
-                    segments[^1] = segments[^1] with { SeamAfter = Seam.Section };
-            }
-            else if (block.Length > 0)
-            {
-                segments.Add(new StorySegment(block, Seam.Paragraph));
-            }
+            lines.RemoveAt(lines.Count - 1);
+            seams = ReadClosingLine(lastLine) ?? seams;
         }
 
+        List<StorySegment> segments = [];
+        List<string> paragraph = [];
+        foreach (var line in lines)
+        {
+            if (line.Length > 0 && line != SectionMarker && !line.StartsWith('#'))
+            {
+                paragraph.Add(line);
+                continue;
+            }
+
+            EndParagraph();
+            if (line.Length > 0 && segments.Count > 0)
+                segments[^1] = segments[^1] with { SeamAfter = Seam.Section };
+        }
+
+        EndParagraph();
         if (segments.Count == 0)
             return null;
 
-        segments[^1] = segments[^1] with { SeamAfter = ReadSeam(closingLine.Groups["after"]) ?? Seam.Paragraph };
-        return new AiPassage(seamAfterStory == Seam.Chapter ? null : ReadSeam(closingLine.Groups["before"]), segments);
+        segments[^1] = segments[^1] with { SeamAfter = seams.After };
+        return new AiPassage(seamAfterStory == Seam.Chapter ? null : seams.Before, segments);
+
+        void EndParagraph()
+        {
+            if (paragraph.Count == 0)
+                return;
+            segments.Add(new StorySegment(string.Join(' ', paragraph), Seam.Paragraph));
+            paragraph.Clear();
+        }
     }
 
-    /// <summary>The seam a closing line names; <see langword="null"/> for <c>keep</c> or when there is none.</summary>
-    private static Seam? ReadSeam(Group name) => Enum.TryParse<Seam>(name.Value, ignoreCase: true, out var seam) ? seam : null;
+    /// <summary>
+    /// The seams in a closing line such as <c>[before: keep, after: inline]</c>; <see langword="null"/> when it cannot be
+    /// read. <c>keep</c> is no seam before.
+    /// </summary>
+    private static (Seam? Before, Seam After)? ReadClosingLine(string line)
+    {
+        var parts = line.EndsWith(']') ? line[1..^1].Split(',') : [];
+        if (parts.Length != 2)
+            return null;
 
-    // Anything that starts like a closing line, wherever it stands and with any Markdown around it, so that a wrong one
-    // does not end up in the story. It may be wrapped after its comma.
-    [GeneratedRegex(@"[`*_]*\[[ \t]*(before|after)\b[^\]\r\n]*((?<=,[ \t]*)\s+after\b[^\]\r\n]*)?\]?[`*_]*", RegexOptions.IgnoreCase)]
-    private static partial Regex ClosingLine();
+        var before = ReadValue(parts[0], "before");
+        var after = ReadSeam(ReadValue(parts[1], "after"));
+        if (after is null)
+            return null;
+        if (string.Equals(before, "keep", StringComparison.OrdinalIgnoreCase))
+            return (null, after.Value);
+        return ReadSeam(before) is { } seamBefore ? (seamBefore, after.Value) : null;
+    }
 
-    [GeneratedRegex(
-        @"\[\s*before\s*:\s*(?<before>keep|inline|paragraph|section|chapter)\s*,\s*after\s*:\s*(?<after>inline|paragraph|section|chapter)\s*\]",
-        RegexOptions.IgnoreCase)]
-    private static partial Regex ReadableClosingLine();
+    /// <summary>The value of <c>name: value</c>; <see langword="null"/> when the part is not about that name.</summary>
+    private static string? ReadValue(string part, string name)
+    {
+        var pair = part.Split(':');
+        return pair.Length == 2 && pair[0].Trim().Equals(name, StringComparison.OrdinalIgnoreCase) ? pair[1].Trim() : null;
+    }
 
-    [GeneratedRegex(@"^[ \t]*```[^\r\n]*", RegexOptions.Multiline)]
-    private static partial Regex CodeFence();
-
-    // Also the other ways a model writes them in Markdown: "* * *", "---", "**Chapter 3**".
-    [GeneratedRegex(
-        @"^[ \t]*(([*_-][ \t]*){3,}|[*_]*#[^\r\n]*|[*_]+chapter[ \t]+\d[^\r\n]*)\r?$",
-        RegexOptions.Multiline | RegexOptions.IgnoreCase)]
-    private static partial Regex SectionOrChapterLine();
-
-    [GeneratedRegex(@"\n[ \t\r]*\n")]
-    private static partial Regex BlankLine();
-
-    [GeneratedRegex(@"[ \t]*\r?\n[ \t]*")]
-    private static partial Regex LineBreak();
+    private static Seam? ReadSeam(string? name) =>
+        Enum.GetNames<Seam>().FirstOrDefault(seam => seam.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } seam
+            ? Enum.Parse<Seam>(seam)
+            : null;
 }
